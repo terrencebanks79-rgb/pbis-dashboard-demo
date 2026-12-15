@@ -158,9 +158,17 @@
 
   Object.assign(global.PBIS_DEMO_RPC, {
     getCounselorList: function () {
-      return global.PBIS_DEMO_DB.get().staff.counselors.map(function (c) {
-        return { name: c.name, email: c.email, alpha: c.alpha };
+      var list = global.PBIS_DEMO_DB.get().staff.counselors.map(function (c) {
+        return {
+          name: c.name,
+          ids201Name: c.name + (c.alpha ? ' (' + c.alpha + ')' : ''),
+          email: c.email,
+          viewKey: c.email,
+          alpha: c.alpha,
+          hasCaseload: true
+        };
       });
+      return { ok: true, counselors: list };
     },
     getCounselorDashboardData: function () {
       return buildCounselorDashboard();
