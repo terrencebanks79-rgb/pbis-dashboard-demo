@@ -270,7 +270,25 @@
         majorMinor: { major: majorCount, minor: minorCount, other: 0 },
         behaviors: behaviors,
         behaviorCategories: behaviors,
-        groupPatterns: { available: false, sections: [] },
+        groupPatterns: {
+          available: true,
+          unmatchedEntries: 0,
+          sections: [
+            {
+              dimensionKey: 'grade',
+              dimension: 'Grade level',
+              groups: ['Grade 9', 'Grade 10', 'Grade 11', 'Grade 12'],
+              rows: behaviors.slice(0, 6).map(function (b) {
+                return {
+                  label: b.label,
+                  cells: ['9', '10', '11', '12'].map(function (g) {
+                    return { group: 'Grade ' + g, count: refs.filter(function (r) { return r.behavior === b.label && String(r.grade) === g; }).length };
+                  })
+                };
+              })
+            }
+          ]
+        },
         locations: locations,
         times: [
           { label: 'Period 1–2', count: Math.round(refs.length * 0.24) },
@@ -278,7 +296,11 @@
           { label: 'Lunch / Passing', count: Math.round(refs.length * 0.22) },
           { label: 'Period 5–6', count: refs.length - Math.round(refs.length * 0.82) }
         ],
-        timeBands: [],
+        timeBands: [
+          { label: 'Morning (P1–P2)', count: Math.round(refs.length * 0.28) },
+          { label: 'Midday (P3–P4)', count: Math.round(refs.length * 0.42) },
+          { label: 'Afternoon (P5–P6)', count: refs.length - Math.round(refs.length * 0.70) }
+        ],
         days: [
           { label: 'Mon', count: Math.round(refs.length * 0.21) },
           { label: 'Tue', count: Math.round(refs.length * 0.19) },
@@ -292,13 +314,32 @@
         repeatPatterns: [],
         comparison: {
           available: true,
-          current: { incidentCount: refs.length, firstDispositionIncidentCount: suspEvents },
-          prior: { incidentCount: Math.round(refs.length * 1.12), firstDispositionIncidentCount: suspEvents + 4 },
+          current: { incidentCount: refs.length, firstDispositionIncidentCount: suspEvents, uniqueStudents: students.filter(function (s) { return s.referralCount > 0; }).length },
+          prior: { incidentCount: Math.round(refs.length * 1.12), firstDispositionIncidentCount: Math.round(suspEvents * 1.18), uniqueStudents: Math.round(students.filter(function (s) { return s.referralCount > 0; }).length * 1.09) },
           incidentRatePer100: +(odrPer100 + 8.4).toFixed(1),
-          firstDispositions: [],
-          dispositions: []
+          firstDispositions: [
+            { label: 'Lunch Detention', current: Math.round(refs.length * 0.42), prior: Math.round(refs.length * 0.46) },
+            { label: 'Restorative Conference', current: Math.round(refs.length * 0.34), prior: Math.round(refs.length * 0.31) },
+            { label: 'Out-of-School Suspension', current: suspEvents, prior: Math.round(suspEvents * 1.18) }
+          ],
+          dispositions: [
+            { label: 'Restorative Conference', current: Math.round(refs.length * 0.34), prior: Math.round(refs.length * 0.31) },
+            { label: 'Lunch Detention', current: Math.round(refs.length * 0.42), prior: Math.round(refs.length * 0.46) },
+            { label: 'Parent Conference', current: Math.round(refs.length * 0.55), prior: Math.round(refs.length * 0.51) },
+            { label: 'Out-of-School Suspension', current: suspEvents, prior: Math.round(suspEvents * 1.18) }
+          ]
         },
-        referralAuthors: { current: { total: refs.length, rows: [] }, prior: { total: Math.round(refs.length * 1.12), rows: [] } },
+        referralAuthors: {
+          current: {
+            total: refs.length,
+            rows: [
+              { label: 'Classroom Teachers', count: Math.round(refs.length * 0.78), pct: 78.0 },
+              { label: 'Deans / Admin', count: Math.round(refs.length * 0.14), pct: 14.0 },
+              { label: 'Campus Support / Security', count: refs.length - Math.round(refs.length * 0.92), pct: 8.0 }
+            ]
+          },
+          prior: { total: Math.round(refs.length * 1.12), rows: [] }
+        },
         suspensions: {
           uniqueStudents: suspendedStudents.length,
           uniqueStudentRate: suspRate,
@@ -342,7 +383,69 @@
           source: 'Synthetic ATP401',
           dataThrough: '2026-12-14',
           officialAdaAvailable: false,
-          comparison: { available: true, priorRiskRate: +(attRiskRate + 2.1).toFixed(1) }
+          comparison: {
+            available: true,
+            priorAvailable: true,
+            currentLabel: '26-27',
+            priorLabel: '25-26',
+            priorRiskRate: +(attRiskRate + 2.1).toFixed(1),
+            metrics: [
+              { label: 'Students tardy at least once', current: students.filter(function (s) { return s.tardies >= 1; }).length, prior: Math.round(students.filter(function (s) { return s.tardies >= 1; }).length * 1.08), unit: 'students' },
+              { label: 'Students with 5+ tardies', current: students.filter(function (s) { return s.tardies >= 5; }).length, prior: Math.round(students.filter(function (s) { return s.tardies >= 5; }).length * 1.14), unit: 'students' },
+              { label: 'Students with 1+ class cut', current: students.filter(function (s) { return s.cuts >= 1; }).length, prior: Math.round(students.filter(function (s) { return s.cuts >= 1; }).length * 1.11), unit: 'students' }
+            ],
+            weeks: [
+              { label: 'Week 1–4', prior: 420, current: 365, change: -55 },
+              { label: 'Week 5–8', prior: 510, current: 448, change: -62 },
+              { label: 'Week 9–12', prior: 545, current: 472, change: -73 },
+              { label: 'Week 13–16', prior: 495, current: 430, change: -65 }
+            ],
+            months: [
+              { label: 'Aug', prior: 380, current: 332, change: -48 },
+              { label: 'Sep', prior: 520, current: 458, change: -62 },
+              { label: 'Oct', prior: 560, current: 486, change: -74 },
+              { label: 'Nov', prior: 490, current: 425, change: -65 },
+              { label: 'Dec', prior: 410, current: 356, change: -54 }
+            ],
+            weekdays: [
+              { label: 'Monday', prior: 440, current: 388, change: -52 },
+              { label: 'Tuesday', prior: 395, current: 348, change: -47 },
+              { label: 'Wednesday', prior: 380, current: 335, change: -45 },
+              { label: 'Thursday', prior: 410, current: 360, change: -50 },
+              { label: 'Friday', prior: 455, current: 398, change: -57 }
+            ],
+            periods: [1, 2, 3, 4, 5, 6].map(function (p) {
+              var cur = Math.round(totalTardies * (p === 1 ? 0.18 : 0.11));
+              var pr = Math.round(cur * 1.12);
+              return { label: 'Period ' + p, prior: pr, current: cur, change: cur - pr };
+            }),
+            demographics: [
+              {
+                key: 'grade',
+                label: 'Grade level',
+                rows: ['9', '10', '11', '12'].map(function (g) {
+                  var grp = students.filter(function (s) { return String(s.grade) === g; });
+                  var anyCur = grp.filter(function (s) { return s.tardies >= 1; }).length;
+                  var fiveCur = grp.filter(function (s) { return s.tardies >= 5; }).length;
+                  var n = grp.length || 1;
+                  return {
+                    group: 'Grade ' + g,
+                    priorEnrollment: n,
+                    currentEnrollment: n,
+                    priorStudentsAny: Math.min(n, Math.round(anyCur * 1.07)),
+                    currentStudentsAny: anyCur,
+                    priorAnyRate: +((Math.min(n, Math.round(anyCur * 1.07)) / n) * 100).toFixed(1),
+                    currentAnyRate: +((anyCur / n) * 100).toFixed(1),
+                    priorStudents5Plus: Math.min(n, Math.round(fiveCur * 1.12)),
+                    currentStudents5Plus: fiveCur,
+                    prior5PlusRate: +((Math.min(n, Math.round(fiveCur * 1.12)) / n) * 100).toFixed(1),
+                    current5PlusRate: +((fiveCur / n) * 100).toFixed(1)
+                  };
+                })
+              }
+            ],
+            note: 'Comparing 2026–27 synthetic attendance against 2025–26 same instructional window.'
+          }
         },
         academics: {
           checkpoint: 'Q2 Progress Report',
@@ -420,8 +523,12 @@
         lessons: {
           available: true,
           completionPct: 91.7,
-          completedCount: 11,
-          totalCount: 12,
+          completedCount: 66,
+          totalCount: 72,
+          lessonCount: 66,
+          surveyResponses: 1940,
+          surveyTeachers: 66,
+          surveyResponsePct: 77.6,
           source: 'Synthetic Tier 1 Lesson Log',
           dataThrough: '2026-12-12'
         },
@@ -430,23 +537,62 @@
       equity: {
         sections: [
           {
+            dimensionKey: 'grade',
+            dimension: 'Grade level',
+            outcomeKey: 'odr',
+            title: 'Referrals by Grade Level',
+            rows: ['9', '10', '11', '12'].map(function (g) {
+              var grp = students.filter(function (s) { return String(s.grade) === g; });
+              var aff = grp.filter(function (s) { return s.referralCount > 0; }).length;
+              var n = grp.length || 1;
+              return { group: 'Grade ' + g, enrollment: n, enrolled: n, students: aff, groupRate: +((aff / n) * 100).toFixed(1), rate: +((aff / n) * 100).toFixed(1), riskRatio: 1.0, status: 'On Track' };
+            })
+          },
+          {
+            dimensionKey: 'grade',
+            dimension: 'Grade level',
+            outcomeKey: 'suspension',
+            title: 'Suspensions by Grade Level',
+            rows: ['9', '10', '11', '12'].map(function (g) {
+              var grp = students.filter(function (s) { return String(s.grade) === g; });
+              var aff = grp.filter(function (s) { return s.suspensionCount > 0; }).length;
+              var n = grp.length || 1;
+              return { group: 'Grade ' + g, enrollment: n, enrolled: n, students: aff, groupRate: +((aff / n) * 100).toFixed(1), rate: +((aff / n) * 100).toFixed(1), riskRatio: 1.0, status: 'On Track' };
+            })
+          },
+          {
+            dimensionKey: 'disability',
+            dimension: 'Special education (IEP)',
+            outcomeKey: 'odr',
             title: 'Students with Disabilities (IEP)',
             rows: [
-              { group: 'IEP Students', enrolled: students.filter(function (s) { return s.isSped; }).length, rate: 14.2, comparisonRate: 11.4, riskRatio: 1.25, status: 'Watch' },
-              { group: 'Non-IEP Students', enrolled: students.filter(function (s) { return !s.isSped; }).length, rate: 11.4, comparisonRate: 11.4, riskRatio: 1.0, status: 'Baseline' }
+              { group: 'IEP Students', enrollment: students.filter(function (s) { return s.isSped; }).length, enrolled: students.filter(function (s) { return s.isSped; }).length, students: students.filter(function (s) { return s.isSped && s.referralCount > 0; }).length, groupRate: 24.5, rate: 24.5, comparisonRate: 21.8, riskRatio: 1.12, status: 'Watch' },
+              { group: 'Non-IEP Students', enrollment: students.filter(function (s) { return !s.isSped; }).length, enrolled: students.filter(function (s) { return !s.isSped; }).length, students: students.filter(function (s) { return !s.isSped && s.referralCount > 0; }).length, groupRate: 21.8, rate: 21.8, comparisonRate: 21.8, riskRatio: 1.0, status: 'Baseline' }
             ]
           },
           {
+            dimensionKey: 'el',
+            dimension: 'English learner status',
+            outcomeKey: 'odr',
             title: 'English Learners (EL)',
             rows: [
-              { group: 'English Learners', enrolled: students.filter(function (s) { return s.isEl; }).length, rate: 10.8, comparisonRate: 11.9, riskRatio: 0.91, status: 'On Track' },
-              { group: 'Non-EL Students', enrolled: students.filter(function (s) { return !s.isEl; }).length, rate: 11.9, comparisonRate: 11.9, riskRatio: 1.0, status: 'Baseline' }
+              { group: 'English Learners', enrollment: students.filter(function (s) { return s.isEl; }).length, enrolled: students.filter(function (s) { return s.isEl; }).length, students: students.filter(function (s) { return s.isEl && s.referralCount > 0; }).length, groupRate: 20.4, rate: 20.4, comparisonRate: 22.1, riskRatio: 0.92, status: 'On Track' },
+              { group: 'Non-EL Students', enrollment: students.filter(function (s) { return !s.isEl; }).length, enrolled: students.filter(function (s) { return !s.isEl; }).length, students: students.filter(function (s) { return !s.isEl && s.referralCount > 0; }).length, groupRate: 22.1, rate: 22.1, comparisonRate: 22.1, riskRatio: 1.0, status: 'Baseline' }
             ]
           }
         ],
         reviewSignals: 1,
-        dispositionSections: [],
-        dispositionNote: 'Synthetic equity disaggregation for portfolio demonstration.'
+        dispositionSections: [
+          {
+            dimensionKey: 'grade',
+            dimension: 'Grade level',
+            rows: ['9', '10', '11', '12'].map(function (g) {
+              var gRefs = refs.filter(function (r) { return String(r.grade) === g; });
+              return { group: 'Grade ' + g, currentRecords: gRefs.length, priorSuspensionRate: 14.2, currentSuspensionRate: 11.8, priorWarningRate: 38.5, currentWarningRate: 42.1, currentInterventionRate: 24.0 };
+            })
+          }
+        ],
+        dispositionNote: 'Synthetic equity disaggregation across 2,500 Oakridge High students.'
       },
       fidelityAction: {
         outcomeContext: {

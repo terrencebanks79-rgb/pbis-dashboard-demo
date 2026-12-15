@@ -171,7 +171,74 @@
 
     var violMap = {};
     myRefs.forEach(function (r) { violMap[r.behavior] = (violMap[r.behavior] || 0) + 1; });
-    var topViolations = Object.keys(violMap).map(function (k) { return { name: k, count: violMap[k] }; }).sort(function (a, b) { return b.count - a.count; });
+    var topViolations = Object.keys(violMap).map(function (k) {
+      return { name: k, label: k, viol: k, violation: k, type: k, count: violMap[k], s1: violMap[k], s2: 0, change: 0 };
+    }).sort(function (a, b) { return b.count - a.count; });
+
+    // Deduplicate studentsReferred by uid so each student appears once with accurate counts & last violation
+    var refByStu = {};
+    myRefs.forEach(function (r) {
+      var k = String(r.studentId);
+      if (!refByStu[k]) {
+        refByStu[k] = {
+          uid: k,
+          id: k,
+          name: r.studentName,
+          studentName: r.studentName,
+          grade: String(r.grade),
+          count: 0,
+          totalCount: 0,
+          myCount: 0,
+          s1: 0,
+          s2: 0,
+          latestDate: r.date,
+          lastViolation: r.behavior,
+          behavior: r.behavior
+        };
+      }
+      refByStu[k].count += 1;
+      refByStu[k].totalCount += 1;
+      refByStu[k].myCount += 1;
+      refByStu[k].s1 += 1;
+      if (r.date >= refByStu[k].latestDate) {
+        refByStu[k].latestDate = r.date;
+        refByStu[k].lastViolation = r.behavior;
+        refByStu[k].behavior = r.behavior;
+      }
+    });
+    var studentsReferred = Object.keys(refByStu).map(function (k) { return refByStu[k]; }).sort(function (a, b) { return b.count - a.count; });
+
+    // Ensure at least 3 open/pending items in Referral Pipeline Submitted lane
+    var recentList = myRefs.slice(0, 15).map(function (r, idx) {
+      var isPending = idx < 3 || r.status === 'Open';
+      return {
+        id: r.id,
+        uid: r.studentId,
+        student: r.studentName,
+        name: r.studentName,
+        studentName: r.studentName,
+        grade: String(r.grade),
+        viol: r.behavior,
+        violation: r.behavior,
+        behavior: r.behavior,
+        action: isPending ? 'Pending Dean Review' : r.actionTaken,
+        officeAction: isPending ? 'Pending Dean Review' : r.actionTaken,
+        outcome: isPending ? 'Submitted' : r.actionTaken,
+        disposition: isPending ? 'Pending' : r.actionTaken,
+        by: isPending ? 'Jordan Martinez' : 'Marcus Vance (Dean)',
+        date: r.date,
+        dateFmt: r.date,
+        status: isPending ? 'Pending' : 'Closed',
+        isPending: isPending
+      };
+    });
+
+    var periodBreakdown = [1, 2, 3, 4, 5, 6].map(function (p) {
+      var pRefs = myRefs.filter(function (r) { return Number(r.period) === p; });
+      var uniq = {};
+      pRefs.forEach(function (r) { uniq[r.studentId] = true; });
+      return { period: String(p), totalRefs: pRefs.length, count: pRefs.length, referrals: pRefs.length, students: Object.keys(uniq).length, uniqueStudents: Object.keys(uniq).length };
+    });
 
     var totalPoints = rosterSummary.reduce(function (sum, s) { return sum + Math.round(s.fiveStarPoints / 3); }, 0);
     var ratio = myRefs.length ? (totalPoints / myRefs.length).toFixed(1) : String(totalPoints);
@@ -182,12 +249,11 @@
       displayName: teacher.name,
       department: teacher.dept,
       room: teacher.room,
+      currentSemester: 'S1',
       hasData: true,
       myReferrals: myRefs.length,
       topViolations: topViolations,
-      studentsReferred: myRefs.map(function (r) {
-        return { uid: r.studentId, name: r.studentName, grade: String(r.grade), count: 1, s1: 1, s2: 0, totalCount: 1, latestDate: r.date, behavior: r.behavior };
-      }),
+      studentsReferred: studentsReferred,
       myWatchStudents: myWatch,
       myLOP: myLOP,
       myEscort: myEscort,
@@ -196,7 +262,7 @@
       recentInterventions: recentInteractions,
       struggling: rosterSummary.filter(function (s) { return s.gpa < 2.0; }).slice(0, 8),
       mySpartan300: rosterSummary.filter(function (s) { return s.fiveStarPoints >= 50; }).slice(0, 10),
-      myPassData: { issued: 28, expired: 2, timeLost: '01:42:00', rank: '#4 of 12' },
+      myPassData: { issued: 28, expired: 2, timeLost: '01:42:00', rank: '#4 of 72' },
       myPassViolators: rosterSummary.filter(function (s) { return s.tardies >= 8; }).slice(0, 4),
       passRestrictionStudents: myEscort,
       teacherActivePasses: activePasses,
@@ -217,13 +283,20 @@
       rosterSummary: rosterSummary,
       suggestedRecognitions: rosterSummary.filter(function (s) { return s.tardies <= 2 && s.referrals === 0; }).slice(0, 5),
       earlyWarningStudents: rosterSummary.filter(function (s) { return s.absences >= 8 || s.gpa < 1.8; }).slice(0, 6),
-      referralClosure: { total: myRefs.length, recent: 3, older: Math.max(0, myRefs.length - 3), avgDaysAgo: 4, byType: topViolations, recentList: myRefs.slice(0, 5) },
-      yoy: { months: ['Aug', 'Sep', 'Oct', 'Nov', 'Dec'], curr: [12, 18, 22, 16, 11], prev: [15, 22, 27, 20, 15], pctChange: '-16.2' },
-      periodBreakdown: [1, 2, 3, 4, 5, 6].map(function (p) {
-        return { period: 'P' + p, count: rosterSummary.filter(function (s) { return Number(s.period) === p; }).length, referrals: p === 3 ? 3 : 1 };
-      }),
-      repeatVisitors: rosterSummary.filter(function (s) { return s.referrals >= 2; }).slice(0, 5),
-      myViolationTrend: [2, 3, 2, 1, 1],
+      referralClosure: {
+        total: myRefs.length,
+        recent: recentList.length,
+        pending: recentList.filter(function (x) { return x.isPending; }).length,
+        closed: recentList.filter(function (x) { return !x.isPending; }).length,
+        older: Math.max(0, myRefs.length - recentList.length),
+        avgDaysAgo: 3,
+        byType: topViolations,
+        recentList: recentList
+      },
+      yoy: { months: ['Aug', 'Sep', 'Oct', 'Nov', 'Dec'], curr: [210, 345, 420, 310, 250], prev: [240, 385, 460, 340, 290], pctChange: '-10.5' },
+      periodBreakdown: periodBreakdown,
+      repeatVisitors: studentsReferred.filter(function (s) { return s.count >= 2; }).slice(0, 6),
+      myViolationTrend: topViolations,
       recentTeacherInteractions: recentInteractions,
       tier23SupportByUid: {},
       supportTodayByUid: {},
