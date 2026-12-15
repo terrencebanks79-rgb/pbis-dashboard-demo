@@ -287,7 +287,10 @@
     getComprehensiveProfileByUID: function (uid) {
       var db = global.PBIS_DEMO_DB.get();
       var st = global.PBIS_DEMO_DB.findStudent(uid) || db.students[0];
-      var refs = db.referrals.filter(function (r) { return r.studentId === st.id; });
+      var H = global.PBIS_DEMO_HELPERS;
+      var fullRows = H ? H.buildScheduleRows(st) : (st.schedule || []);
+      var incs = H ? H.buildIncidents(st, db) : [];
+      var readGrade = H ? H.readingGrade(st) : st.grade;
       var lop = db.lopCases.filter(function (c) { return c.studentId === st.id; });
       return {
         ok: true,
@@ -298,7 +301,11 @@
         fullName: st.fullName,
         grade: String(st.grade),
         counselor: st.counselorName,
+        counselorEmail: st.counselorEmail,
+        readingLevel: 'Grade ' + readGrade,
+        readingGradeLevel: readGrade,
         gpa: st.gpa,
+        failingCourses: st.failingCourses,
         tardies: st.tardies,
         cuts: st.cuts,
         absences: st.absences,
@@ -309,8 +316,13 @@
         el: st.isEl,
         fiveStarPoints: st.fiveStarPoints,
         photoUrl: st.avatar,
-        schedule: st.schedule,
-        referrals: refs,
+        schedule: fullRows,
+        grades: fullRows,
+        courseGrades: fullRows,
+        allCourseGrades: fullRows,
+        classAttendance: fullRows,
+        referrals: incs,
+        incidents: incs,
         lopCases: lop,
         summary: st.fullName + ' (Grade ' + st.grade + ') — Tier ' + st.tier + ' support profile.'
       };
@@ -323,11 +335,53 @@
       };
     },
     getStudentDisciplineProfileCore: function (uid) {
-      return global.PBIS_DEMO_RPC.getComprehensiveProfileByUID(uid);
+      var prof = global.PBIS_DEMO_RPC.getComprehensiveProfileByUID(uid);
+      return {
+        ok: true,
+        revision: 'demo-2.1',
+        data: {
+          identity: {
+            uid: prof.uid,
+            name: prof.name,
+            fullName: prof.fullName,
+            grade: prof.grade,
+            counselor: prof.counselor,
+            counselorEmail: prof.counselorEmail,
+            readingLevel: prof.readingLevel,
+            gpa: prof.gpa,
+            iep: prof.iep,
+            plan504: prof.plan504,
+            el: prof.el,
+            photoUrl: prof.photoUrl
+          },
+          summary: {
+            referrals: prof.incidents.length,
+            suspensions: prof.incidents.filter(function (i) { return i.suspended; }).length,
+            tardies: prof.tardies,
+            cuts: prof.cuts,
+            absences: prof.absences,
+            attendanceRate: prof.attendanceRate,
+            failingCourses: prof.failingCourses,
+            fiveStarPoints: prof.fiveStarPoints
+          },
+          schedule: prof.schedule,
+          grades: prof.grades,
+          attendance: {
+            tardies: prof.tardies,
+            cuts: prof.cuts,
+            absences: prof.absences,
+            attendanceRate: prof.attendanceRate,
+            rows: prof.classAttendance
+          },
+          incidents: prof.incidents,
+          lop: { active: prof.lopCases.some(function (c) { return c.status === 'Active LOP'; }), cases: prof.lopCases },
+          supports: []
+        }
+      };
     },
     getStudentDisciplineProfileSection: function (uid, section) {
-      var prof = global.PBIS_DEMO_RPC.getComprehensiveProfileByUID(uid);
-      return { ok: true, section: section, data: prof };
+      var core = global.PBIS_DEMO_RPC.getStudentDisciplineProfileCore(uid);
+      return { ok: true, revision: core.revision, section: section, data: core.data };
     },
     getStudentDisciplineAttendance: function (uid) {
       return global.PBIS_DEMO_RPC.getStudentDrawerClassAttendance(uid);

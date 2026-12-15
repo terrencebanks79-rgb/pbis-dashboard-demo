@@ -6,7 +6,10 @@
 
   function buildCounselorStudent(s, db) {
     var lop = db.lopCases.find(function (c) { return c.studentId === s.id && c.status === 'Active LOP'; });
-    var refs = db.referrals.filter(function (r) { return r.studentId === s.id; });
+    var H = global.PBIS_DEMO_HELPERS;
+    var fullRows = H ? H.buildScheduleRows(s) : (s.schedule || []);
+    var incs = H ? H.buildIncidents(s, db) : [];
+    var readGrade = H ? H.readingGrade(s) : s.grade;
     var tags = [];
     if (lop) tags.push({ key: 'lop', label: 'LOP Active', color: '#dc2626' });
     if (s.tier === 3) tags.push({ key: 'escort', label: 'Escort Watch', color: '#b45309' });
@@ -22,6 +25,9 @@
       fullName: s.fullName,
       grade: String(s.grade),
       counselor: s.counselorName,
+      counselorEmail: s.counselorEmail,
+      readingLevel: 'Grade ' + readGrade,
+      readingGradeLevel: readGrade,
       gpa: s.gpa,
       failingCourses: s.failingCourses,
       tardies: s.tardies,
@@ -29,7 +35,8 @@
       absences: s.absences,
       attendanceRate: s.attendanceRate,
       chronicAbsent: s.chronicAbsent,
-      referrals: refs.length,
+      referrals: incs.length,
+      incidents: incs,
       suspensions: s.suspensionCount,
       suspensionDays: s.suspensionCount * 1.5,
       suspensionDaysAvailable: true,
@@ -53,19 +60,11 @@
         canView504: s.is504,
         canViewAccommodations: s.isSped || s.is504
       },
-      schedule: s.schedule,
-      disciplineHistory: refs.map(function (r) {
-        return {
-          id: r.id,
-          date: r.date,
-          behavior: r.behavior,
-          severity: r.severity,
-          location: r.location,
-          reporter: r.reporterName,
-          action: r.actionTaken,
-          status: r.status
-        };
-      })
+      schedule: fullRows,
+      allCourseGrades: fullRows,
+      courseGrades: fullRows,
+      classAttendance: fullRows,
+      disciplineHistory: incs
     };
   }
 
