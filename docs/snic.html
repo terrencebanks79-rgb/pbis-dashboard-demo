@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="pbis-demo-view" content="snic.html">
+  <meta name="pbis-demo-role" content="superadmin">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InNoaWVsZEJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiMwYjJhNTgiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjMTY0Mjg1Ii8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJnb2xkVHJpbSIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjZjU5ZTBiIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI2Q5NzcwNiIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHBhdGggZD0iTTYwIDYgTDEwNiAyNCBWNjAgQzEwNiA4OCA4NiAxMDcgNjAgMTE1IEMzNCAxMDcgMTQgODggMTQgNjAgVjI0IFoiIGZpbGw9InVybCgjc2hpZWxkQmcpIiBzdHJva2U9InVybCgjZ29sZFRyaW0pIiBzdHJva2Utd2lkdGg9IjUiLz4KICA8cGF0aCBkPSJNNjAgMTYgTDk2IDMwIFY1OCBDOTYgODEgODAgOTYgNjAgMTAzIEM0MCA5NiAyNCA4MSAyNCA1OCBWMzAgWiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJyZ2JhKDI1NSwyNTUsMjU1LDAuMjIpIiBzdHJva2Utd2lkdGg9IjEuNSIvPgogIDx0ZXh0IHg9IjYwIiB5PSI2NCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9Ikdlb3JnaWEsIHNlcmlmIiBmb250LXdlaWdodD0iNzAwIiBmb250LXNpemU9IjM0IiBmaWxsPSIjZmZmZmZmIiBsZXR0ZXItc3BhY2luZz0iMSI+T0hTPC90ZXh0PgogIDxyZWN0IHg9IjMzIiB5PSI3MyIgd2lkdGg9IjU0IiBoZWlnaHQ9IjMiIHJ4PSIxLjUiIGZpbGw9InVybCgjZ29sZFRyaW0pIi8+CiAgPHRleHQgeD0iNjAiIHk9IjkwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiNmZGU2OGEiIGxldHRlci1zcGFjaW5nPSIyLjIiPlRJVEFOUzwvdGV4dD4KPC9zdmc+">
+  <script src="./assets/demo-seed.js"></script>
+  <script src="./assets/demo-data.js"></script>
+  <script src="./assets/demo-shim.js"></script>
+  <script src="./assets/mocks-shared.js"></script>
+  <script src="./assets/mocks-specialized.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>SNIC / Class Access Dashboard — Oakridge PBIS Command</title>
+  <style>
+  :root {
+    --sd-bg:#06141f;
+    --sd-bg-2:#081a28;
+    --sd-panel:#0b1f2e;
+    --sd-panel-2:#0e2637;
+    --sd-line:#29475b;
+    --sd-line-strong:#3d6f8d;
+    --sd-text:#f5f9fc;
+    --sd-muted:#a9bdcb;
+    --sd-blue:#8dc5e6;
+    --sd-blue-strong:#4aa7df;
+    --sd-green:#2bd786;
+    --sd-amber:#ffad1f;
+    --sd-red:#f0443e;
+    --sd-radius:12px;
+    --sd-shadow:0 14px 38px rgba(0,0,0,.22);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    min-height:100vh;
+    color:var(--sd-text);
+    background-color:var(--sd-bg);
+    background-image:repeating-linear-gradient(135deg,rgba(141,197,230,.025) 0,rgba(141,197,230,.025) 1px,transparent 1px,transparent 14px);
+    font:14px/1.45 "Segoe UI",Arial,sans-serif;
+  }
+  button,select,a{font:inherit}
+  button,a{touch-action:manipulation}
+  :focus-visible{outline:3px solid var(--sd-blue);outline-offset:3px}
+  .sd-skip{position:absolute;left:-9999px;top:0}
+  .sd-skip:focus{left:12px;top:12px;z-index:100;background:#fff;color:#071723;padding:10px 14px;border-radius:8px}
+  .sd-header{
+    position:sticky;
+    top:0;
+    z-index:40;
+    padding:8px;
+    background:rgba(4,15,24,.96);
+    backdrop-filter:blur(16px);
+  }
+  .sd-header-inner{
+    width:min(1580px,100%);
+    min-height:88px;
+    margin:auto;
+    display:flex;
+    align-items:center;
+    gap:18px;
+    padding:12px 18px;
+    border:1px solid var(--sd-line);
+    border-radius:var(--sd-radius);
+    background:linear-gradient(110deg,#081b29,#071722 60%,#0a1d2a);
+    box-shadow:0 6px 22px rgba(0,0,0,.2);
+  }
+  .sd-school-brand{display:flex;align-items:center;gap:12px;flex:0 0 auto;padding-right:18px;border-right:1px solid var(--sd-line)}
+  .sd-logo{width:64px;height:64px;object-fit:contain;filter:drop-shadow(0 3px 7px rgba(0,0,0,.28))}
+  .sd-logo-fallback{width:54px;height:54px;display:grid;place-items:center;border:2px solid var(--sd-blue);border-radius:50%;font-weight:900;color:var(--sd-blue)}
+  .sd-school-name{font-family:"Arial Narrow","Segoe UI",sans-serif;font-size:20px;font-weight:900;letter-spacing:3px;line-height:1;text-transform:uppercase;white-space:nowrap}
+  .sd-school-name span{display:block;margin-top:8px;color:var(--sd-muted);font-size:11px;font-weight:700;letter-spacing:5px;text-align:center}
+  .sd-product{min-width:240px}
+  .sd-product h1{margin:0;color:var(--sd-blue);font-family:"Arial Narrow","Segoe UI",sans-serif;font-stretch:condensed;font-size:30px;font-weight:900;letter-spacing:.5px;line-height:1.05;text-transform:uppercase}
+  .sd-product p{margin:5px 0 0;color:var(--sd-muted);font-size:13px}
+  .sd-header-tools{margin-left:auto;display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+  .sd-sync{display:inline-flex;align-items:center;gap:9px;min-height:42px;padding:8px 14px;border:1px solid rgba(43,215,134,.45);border-radius:999px;color:#c3d4df;white-space:nowrap}
+  .sd-sync-dot{width:10px;height:10px;border-radius:50%;background:var(--sd-green);box-shadow:0 0 12px rgba(43,215,134,.7)}
+  .sd-control,.sd-button{
+    min-height:42px;
+    border:1px solid var(--sd-line-strong);
+    border-radius:10px;
+    padding:9px 15px;
+    background:#0a1b28;
+    color:var(--sd-text);
+    font-weight:800;
+    letter-spacing:.45px;
+    cursor:pointer;
+  }
+  .sd-control{appearance:none;padding-right:34px;background-image:linear-gradient(45deg,transparent 50%,var(--sd-blue) 50%),linear-gradient(135deg,var(--sd-blue) 50%,transparent 50%);background-position:calc(100% - 17px) 18px,calc(100% - 12px) 18px;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+  .sd-button:hover,.sd-control:hover{border-color:var(--sd-blue);background:#102a3c}
+  .sd-button.active{border-color:var(--sd-blue);background:#12334a;box-shadow:inset 0 0 0 1px var(--sd-blue)}
+  .sd-button:disabled{opacity:.55;cursor:wait}
+  .sd-main{width:min(1580px,100%);margin:0 auto;padding:4px 8px 40px}
+  .sd-purpose{display:flex;align-items:center;gap:14px;margin:8px 0 14px;padding:12px 17px;border:1px solid #0b8fda;border-radius:var(--sd-radius);background:linear-gradient(90deg,#082038,#081a29);color:#c6e6f8;font-size:16px}
+  .sd-purpose-icon{width:36px;height:36px;display:grid;place-items:center;flex:0 0 auto;border-radius:50%;background:#1268ae;color:#fff;font-size:22px;font-weight:900}
+  .sd-loading,.sd-error,.sd-empty{margin:30px auto;padding:34px;border:1px solid var(--sd-line);border-radius:var(--sd-radius);background:var(--sd-panel);text-align:center;color:var(--sd-muted)}
+  .sd-error{border-color:rgba(240,68,62,.65);background:#2a1114;color:#ffd1cf}
+  .sd-spinner{width:32px;height:32px;margin:0 auto 14px;border:4px solid #1d3a4d;border-top-color:var(--sd-blue);border-radius:50%;animation:sd-spin .85s linear infinite}
+  @keyframes sd-spin{to{transform:rotate(360deg)}}
+  .sd-kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:12px}
+  .sd-kpi{min-width:0;min-height:130px;display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;gap:11px;padding:16px;border:1px solid var(--sd-line);border-radius:var(--sd-radius);background:linear-gradient(145deg,var(--sd-panel-2),#091b28);box-shadow:var(--sd-shadow)}
+  .sd-kpi-icon{width:58px;height:58px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(145deg,#1d6898,#0d3d62);color:#fff;font-size:22px;font-weight:900}
+  .sd-kpi.green .sd-kpi-icon{background:linear-gradient(145deg,#149b65,#08704a)}
+  .sd-kpi.amber .sd-kpi-icon{background:linear-gradient(145deg,#ffad1f,#b76700)}
+  .sd-kpi.red .sd-kpi-icon{background:linear-gradient(145deg,#f0443e,#a91f1b)}
+  .sd-kpi.teal .sd-kpi-icon{background:linear-gradient(145deg,#26a6a3,#116b70)}
+  .sd-kpi-label{display:block;color:#e8f0f5;font-size:12px;font-weight:700;line-height:1.25}
+  .sd-kpi-value{display:block;margin:4px 0;color:var(--sd-blue);font-family:"Arial Narrow","Segoe UI",sans-serif;font-size:clamp(30px,2.65vw,43px);font-weight:900;letter-spacing:-1px;line-height:1;overflow-wrap:break-word;word-break:normal}
+  .sd-kpi-value.sd-compact{font-size:clamp(24px,2.25vw,36px);line-height:1.02}
+  .sd-kpi-note{display:block;color:var(--sd-muted);font-size:10px;line-height:1.25}
+  .sd-kpi .sd-status{margin-top:7px}
+  .sd-status{display:inline-flex;align-items:center;gap:5px;color:var(--sd-blue);font-size:11px;font-weight:900}
+  .sd-status.green{color:var(--sd-green)}
+  .sd-status.amber{color:var(--sd-amber)}
+  .sd-status.red{color:#ff6059}
+  .sd-dashboard-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:10px}
+  .sd-span-12{grid-column:span 12}.sd-span-9{grid-column:span 9}.sd-span-8{grid-column:span 8}.sd-span-7{grid-column:span 7}.sd-span-6{grid-column:span 6}.sd-span-5{grid-column:span 5}.sd-span-4{grid-column:span 4}.sd-span-3{grid-column:span 3}
+  .sd-panel{min-width:0;padding:14px;border:1px solid var(--sd-line);border-radius:var(--sd-radius);background:linear-gradient(150deg,var(--sd-panel),#081a27);box-shadow:var(--sd-shadow)}
+  .sd-panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .sd-panel h2,.sd-panel h3{margin:0;font-family:"Arial Narrow","Segoe UI",sans-serif;font-size:21px;font-weight:900;line-height:1.1}
+  .sd-panel-sub{margin:3px 0 0;color:var(--sd-muted);font-size:11px}
+  .sd-table-wrap{overflow:auto;border:1px solid var(--sd-line);border-radius:9px}
+  .sd-table{width:100%;border-collapse:collapse;min-width:600px}
+  .sd-table th,.sd-table td{padding:9px 10px;border-right:1px solid var(--sd-line);border-bottom:1px solid var(--sd-line);text-align:left;vertical-align:middle}
+  .sd-table th:last-child,.sd-table td:last-child{border-right:0}.sd-table tr:last-child td{border-bottom:0}
+  .sd-table th{background:#10283a;color:#f1f7fb;font-size:11px;font-weight:800;white-space:nowrap}
+  .sd-table td{color:#dce8ef;font-size:12px}
+  .sd-table .sd-num{text-align:center;font-variant-numeric:tabular-nums;font-weight:900}
+  .sd-heat-cell{text-align:center!important;color:#07131c!important;font-weight:900!important}
+  .sd-signal-dot{display:inline-block;width:10px;height:10px;margin-right:9px;border-radius:50%;background:var(--sd-blue)}
+  .sd-signal-dot.red{background:var(--sd-red)}.sd-signal-dot.amber{background:var(--sd-amber)}.sd-signal-dot.green{background:var(--sd-green)}
+  .sd-bars{display:grid;gap:12px}
+  .sd-bar-row{display:grid;grid-template-columns:minmax(105px,150px) 1fr 50px;gap:10px;align-items:center}
+  .sd-bar-label{color:#dce8ef;font-size:12px;line-height:1.2}
+  .sd-bar-track{height:13px;border-radius:999px;background:#223746;overflow:hidden}
+  .sd-bar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#59aee1,#8dc5e6)}
+  .sd-bar-fill.red{background:linear-gradient(90deg,#c92420,#f0443e)}
+  .sd-bar-fill.amber{background:linear-gradient(90deg,#c66c00,#ffad1f)}
+  .sd-bar-fill.green{background:linear-gradient(90deg,#0b8757,#2bd786)}
+  .sd-bar-value{text-align:right;color:#eef7fc;font-weight:900;font-variant-numeric:tabular-nums}
+  .sd-month-chart{height:230px;display:flex;align-items:flex-end;gap:10px;padding:8px 4px 0;border-bottom:1px solid var(--sd-line)}
+  .sd-month-item{height:100%;flex:1;min-width:22px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px}
+  .sd-month-bar{width:min(42px,82%);min-height:2px;border-radius:4px 4px 0 0;background:linear-gradient(180deg,#ffd58a,#e59012)}
+  .sd-month-value{color:#dce8ef;font-size:10px;font-weight:800}
+  .sd-month-label{color:var(--sd-muted);font-size:10px}
+  .sd-status-list{display:grid;border:1px solid var(--sd-line);border-radius:9px;overflow:hidden}
+  .sd-status-row{min-height:58px;display:grid;grid-template-columns:42px 1fr auto;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--sd-line)}
+  .sd-status-row:last-child{border-bottom:0}
+  .sd-status-icon{width:36px;height:36px;display:grid;place-items:center;border:1px solid #318dca;border-radius:50%;background:#15466b;color:#fff;font-weight:900}
+  .sd-status-row strong{display:block}.sd-status-row span{color:var(--sd-muted);font-size:12px}.sd-status-row em{color:var(--sd-green);font-style:normal;font-size:12px;text-align:right}
+  .sd-segment-cell{min-width:72px;text-align:center!important;color:#07131c!important;font-weight:900!important}
+  .sd-tone-strength{background:#77ba68}.sd-tone-watch{background:#f5c35a}.sd-tone-concern{background:#ef6651}.sd-tone-neutral{background:#9bb4c5}
+  .sd-legend{display:flex;gap:12px;align-items:center;flex-wrap:wrap;color:var(--sd-muted);font-size:10px}
+  .sd-legend i{display:inline-block;width:10px;height:10px;margin-right:4px;border-radius:2px;background:var(--sd-blue)}
+  .sd-legend i.baseline{background:#6d7d88}
+  .sd-note{margin-top:10px;color:var(--sd-muted);font-size:10px;line-height:1.4}
+  .sd-toast{position:fixed;right:18px;bottom:18px;z-index:80;max-width:min(430px,calc(100vw - 36px));padding:12px 15px;border:1px solid var(--sd-line-strong);border-radius:10px;background:#102b3e;color:#fff;box-shadow:var(--sd-shadow)}
+  [hidden]{display:none!important}
+  @media(max-width:1280px){
+    .sd-header-inner{align-items:flex-start;flex-wrap:wrap}.sd-header-tools{width:100%;margin-left:0;justify-content:flex-start;padding-left:0}.sd-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+  }
+  @media(max-width:940px){
+    .sd-header{position:static}.sd-school-brand{border-right:0;padding-right:0}.sd-product{flex:1}.sd-product h1{font-size:25px}.sd-span-9,.sd-span-8,.sd-span-7,.sd-span-6,.sd-span-5,.sd-span-4,.sd-span-3{grid-column:span 12}
+  }
+  @media(max-width:660px){
+    html,body{overflow-x:hidden;max-width:100vw}
+    .sd-header-inner{gap:12px;padding:12px}.sd-school-name{display:none}.sd-school-brand{gap:0}.sd-logo{width:52px;height:52px}.sd-product{min-width:0;flex:1 1 calc(100% - 70px)}.sd-product h1{font-size:21px}.sd-product p{font-size:11px}.sd-sync{order:4}.sd-header-tools{gap:7px}.sd-control,.sd-button{flex:1 1 auto;padding:9px 10px}.sd-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.sd-kpi{grid-template-columns:46px minmax(0,1fr);min-height:112px;padding:12px}.sd-kpi-icon{width:43px;height:43px;font-size:16px}.sd-kpi-value{font-size:34px}.sd-purpose{align-items:flex-start;font-size:14px}.sd-panel{padding:11px;min-width:0;max-width:100%}.sd-table{min-width:720px}
+  }
+  @media(max-width:410px){.sd-kpis{grid-template-columns:1fr}.sd-kpi{min-height:98px}.sd-month-chart{height:190px}}
+  @media print{
+    :root{--sd-bg:#fff;--sd-panel:#fff;--sd-panel-2:#fff;--sd-text:#000;--sd-muted:#445;--sd-line:#9aa}
+    body{background:#fff;color:#000}.sd-header{position:static;background:#fff;padding:0}.sd-header-inner{border:0;border-bottom:2px solid #0b2d4f;border-radius:0;box-shadow:none;background:#fff;color:#000}.sd-product h1{color:#0b2d4f}.sd-header-tools,.sd-purpose-icon,.sd-toast{display:none!important}.sd-main{padding:8px 0}.sd-purpose{background:#eef4f8;color:#123;border-color:#0b2d4f}.sd-kpi,.sd-panel{box-shadow:none;background:#fff;color:#000;break-inside:avoid}.sd-kpi-label,.sd-table td,.sd-panel h2,.sd-panel h3,.sd-bar-label{color:#111}.sd-kpi-value{color:#0b2d4f}.sd-table th{background:#e9eff3;color:#111}.sd-status-row em{color:#174}
+  }
+</style>
+<script>
+  window.SD = (function() {
+    function array(value) { return Array.isArray(value) ? value : []; }
+    function esc(value) {
+      return String(value == null ? '' : value)
+        .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+        .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    }
+    function num(value) {
+      var n = Number(value || 0);
+      return isFinite(n) ? n.toLocaleString() : '0';
+    }
+    function clamp(value, min, max) { return Math.max(min, Math.min(max, Number(value || 0))); }
+    function setText(id, value) { var el = document.getElementById(id); if (el) el.textContent = value == null ? '' : String(value); }
+    function setHtml(id, value) { var el = document.getElementById(id); if (el) el.innerHTML = value == null ? '' : String(value); }
+    function showToast(message) {
+      var old = document.getElementById('sdToast');
+      if (old) old.remove();
+      var toast = document.createElement('div');
+      toast.id = 'sdToast';
+      toast.className = 'sd-toast';
+      toast.setAttribute('role','status');
+      toast.textContent = String(message || 'Done.');
+      document.body.appendChild(toast);
+      setTimeout(function(){ if (toast.parentNode) toast.remove(); }, 3600);
+    }
+    function csvCell(value) {
+      var text = String(value == null ? '' : value);
+      return /[",\r\n]/.test(text) ? '"' + text.replace(/"/g,'""') + '"' : text;
+    }
+    function downloadCsv(filename, rows) {
+      var content = array(rows).map(function(row){ return array(row).map(csvCell).join(','); }).join('\r\n');
+      var blob = new Blob(['\ufeff' + content], { type:'text/csv;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+    }
+    function setBusy(button, busy, label) {
+      if (!button) return;
+      if (busy) {
+        button.dataset.originalLabel = button.textContent;
+        button.textContent = label || 'Loading...';
+        button.disabled = true;
+      } else {
+        button.textContent = button.dataset.originalLabel || button.textContent;
+        button.disabled = false;
+      }
+    }
+    function percentLabel(value) {
+      if (value === null || value === undefined || value === '' || !isFinite(Number(value))) return '---';
+      var n = Math.round(Number(value) * 10) / 10;
+      return (Math.abs(n - Math.round(n)) < .05 ? Math.round(n) : n) + '%';
+    }
+    return { array:array, esc:esc, num:num, clamp:clamp, setText:setText, setHtml:setHtml, showToast:showToast, downloadCsv:downloadCsv, setBusy:setBusy, percentLabel:percentLabel };
+  })();
+</script>
+
+</head>
+<body>
+  <a class="sd-skip" href="#dashboardMain">Skip to dashboard content</a>
+  <header class="sd-header">
+    <div class="sd-header-inner">
+      <div class="sd-school-brand">
+        
+          <img class="sd-logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InNoaWVsZEJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiMwYjJhNTgiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjMTY0Mjg1Ii8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJnb2xkVHJpbSIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjZjU5ZTBiIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI2Q5NzcwNiIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHBhdGggZD0iTTYwIDYgTDEwNiAyNCBWNjAgQzEwNiA4OCA4NiAxMDcgNjAgMTE1IEMzNCAxMDcgMTQgODggMTQgNjAgVjI0IFoiIGZpbGw9InVybCgjc2hpZWxkQmcpIiBzdHJva2U9InVybCgjZ29sZFRyaW0pIiBzdHJva2Utd2lkdGg9IjUiLz4KICA8cGF0aCBkPSJNNjAgMTYgTDk2IDMwIFY1OCBDOTYgODEgODAgOTYgNjAgMTAzIEM0MCA5NiAyNCA4MSAyNCA1OCBWMzAgWiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJyZ2JhKDI1NSwyNTUsMjU1LDAuMjIpIiBzdHJva2Utd2lkdGg9IjEuNSIvPgogIDx0ZXh0IHg9IjYwIiB5PSI2NCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9Ikdlb3JnaWEsIHNlcmlmIiBmb250LXdlaWdodD0iNzAwIiBmb250LXNpemU9IjM0IiBmaWxsPSIjZmZmZmZmIiBsZXR0ZXItc3BhY2luZz0iMSI+T0hTPC90ZXh0PgogIDxyZWN0IHg9IjMzIiB5PSI3MyIgd2lkdGg9IjU0IiBoZWlnaHQ9IjMiIHJ4PSIxLjUiIGZpbGw9InVybCgjZ29sZFRyaW0pIi8+CiAgPHRleHQgeD0iNjAiIHk9IjkwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiNmZGU2OGEiIGxldHRlci1zcGFjaW5nPSIyLjIiPlRJVEFOUzwvdGV4dD4KPC9zdmc+" alt="Oakridge High School">
+        
+        <div class="sd-school-name">Oakridge High<span>School</span></div>
+      </div>
+      <div class="sd-product">
+        <h1>SNIC / Class Access Dashboard</h1>
+        <p>Campus supervision and class-access patterns</p>
+      </div>
+      <div class="sd-header-tools">
+        <div class="sd-sync" aria-live="polite"><span class="sd-sync-dot" aria-hidden="true"></span><span id="syncLabel">Loading current data...</span></div>
+        <button class="sd-button active" id="fullYearBtn" type="button" onclick="setSnicWindow('full')">Full Year</button>
+        <button class="sd-button" id="s1Btn" type="button" onclick="setSnicWindow('s1')">S1</button>
+        <button class="sd-button" id="refreshBtn" type="button" onclick="loadSnicDashboard(true)">Refresh</button>
+        <button class="sd-button" type="button" onclick="exportSnicBrief()">Export Brief</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="sd-main" id="dashboardMain" tabindex="-1">
+    <section class="sd-purpose" aria-label="Dashboard purpose">
+      <span class="sd-purpose-icon" aria-hidden="true">i</span>
+      <strong>See where class-access patterns are happening—and who owns the next response.</strong>
+    </section>
+
+    <div class="sd-loading" id="loadingPanel"><div class="sd-spinner" aria-hidden="true"></div><strong>Loading SNIC patterns...</strong><p>Reading the live tracker and building an aggregate view.</p></div>
+    <div class="sd-error" id="errorPanel" role="alert" hidden></div>
+
+    <div id="dashboardContent" hidden>
+      <section class="sd-kpis" aria-label="SNIC key performance indicators">
+        <article class="sd-kpi">
+          <div class="sd-kpi-icon" aria-hidden="true">SN</div>
+          <div><span class="sd-kpi-label">Total SNIC Incidents</span><strong class="sd-kpi-value" id="kpiTotal">---</strong><small class="sd-kpi-note" id="kpiTotalNote">Filtered incidents</small></div>
+        </article>
+        <article class="sd-kpi red">
+          <div class="sd-kpi-icon" aria-hidden="true">2+</div>
+          <div><span class="sd-kpi-label">Repeat Students</span><strong class="sd-kpi-value" id="kpiRepeat">---</strong><small class="sd-kpi-note">Students with 2+ incidents</small></div>
+        </article>
+        <article class="sd-kpi amber">
+          <div class="sd-kpi-icon" aria-hidden="true">CU</div>
+          <div><span class="sd-kpi-label">Class Cuts</span><strong class="sd-kpi-value" id="kpiCuts">---</strong><small class="sd-kpi-note">Class cut / FTTC records</small></div>
+        </article>
+        <article class="sd-kpi">
+          <div class="sd-kpi-icon" aria-hidden="true">P</div>
+          <div><span class="sd-kpi-label">Top Period</span><strong class="sd-kpi-value" id="kpiPeriod">---</strong><small class="sd-kpi-note" id="kpiPeriodNote">Highest SNIC count</small></div>
+        </article>
+        <article class="sd-kpi teal">
+          <div class="sd-kpi-icon" aria-hidden="true">LC</div>
+          <div><span class="sd-kpi-label">Top Location</span><strong class="sd-kpi-value sd-compact" id="kpiLocation">---</strong><small class="sd-kpi-note" id="kpiLocationNote">Highest class-access signal</small></div>
+        </article>
+        <article class="sd-kpi amber">
+          <div class="sd-kpi-icon" aria-hidden="true">DQ</div>
+          <div><span class="sd-kpi-label">Data Quality</span><strong class="sd-kpi-value" id="kpiQuality">---</strong><small class="sd-kpi-note">Required SNIC fields usable</small></div>
+        </article>
+      </section>
+
+      <section class="sd-dashboard-grid">
+        <article class="sd-panel sd-span-5">
+          <div class="sd-panel-head"><div><h2>Period × Location Heat Map</h2><p class="sd-panel-sub">Darker cells show where class-access incidents concentrate.</p></div></div>
+          <div class="sd-table-wrap"><table class="sd-table" aria-label="SNIC incidents by period and location"><thead id="heatmapHead"></thead><tbody id="heatmapBody"></tbody></table></div>
+        </article>
+
+        <article class="sd-panel sd-span-4">
+          <div class="sd-panel-head"><div><h2>Monthly Trend</h2><p class="sd-panel-sub" id="trendSub">Incidents in the selected window</p></div></div>
+          <div class="sd-month-chart" id="monthChart" aria-label="Monthly SNIC incident trend"></div>
+        </article>
+
+        <article class="sd-panel sd-span-3">
+          <div class="sd-panel-head"><div><h2>Reason Mix</h2><p class="sd-panel-sub">Top incident types in the selected window</p></div></div>
+          <div class="sd-bars" id="reasonMix"></div>
+        </article>
+
+        <article class="sd-panel sd-span-8">
+          <div class="sd-panel-head"><div><h2>Priority Review Queue</h2><p class="sd-panel-sub">System signals only—no student names are shown.</p></div></div>
+          <div class="sd-table-wrap">
+            <table class="sd-table" aria-label="SNIC system review queue">
+              <thead><tr><th>Signal</th><th>Evidence</th><th>Owner</th><th>Review</th><th>Next Action</th></tr></thead>
+              <tbody id="reviewQueue"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="sd-panel sd-span-4">
+          <div class="sd-panel-head"><div><h2>Data Status</h2><p class="sd-panel-sub">Source health and refresh context</p></div></div>
+          <div class="sd-status-list" id="dataStatus"></div>
+          <p class="sd-note" id="sourceNote"></p>
+        </article>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    var SNIC_STATE = { windowKey:'full', data:null };
+
+    function setSnicWindow(windowKey) {
+      var key = windowKey === 's1' ? 's1' : 'full';
+      if (SNIC_STATE.windowKey === key && SNIC_STATE.data) return;
+      SNIC_STATE.windowKey = key;
+      document.getElementById('fullYearBtn').classList.toggle('active', key === 'full');
+      document.getElementById('s1Btn').classList.toggle('active', key === 's1');
+      loadSnicDashboard(false);
+    }
+
+    function loadSnicDashboard(forceLive) {
+      var loading = document.getElementById('loadingPanel');
+      var error = document.getElementById('errorPanel');
+      var content = document.getElementById('dashboardContent');
+      var refresh = document.getElementById('refreshBtn');
+      loading.hidden = false;
+      error.hidden = true;
+      content.hidden = true;
+      SD.setBusy(refresh, true, 'Refreshing...');
+      if (!window.google || !google.script || !google.script.run) {
+        showSnicError('Open this dashboard through the deployed Apps Script web app to load live SNIC data.');
+        SD.setBusy(refresh, false);
+        return;
+      }
+      google.script.run
+        .withSuccessHandler(function(data) {
+          SD.setBusy(refresh, false);
+          renderSnicDashboard(data || {});
+        })
+        .withFailureHandler(function(err) {
+          SD.setBusy(refresh, false);
+          showSnicError((err && err.message) || String(err || 'SNIC data could not be loaded.'));
+        })
+        .getStandaloneSnicDashboardData(SNIC_STATE.windowKey, forceLive === true);
+    }
+
+    function showSnicError(message) {
+      document.getElementById('loadingPanel').hidden = true;
+      document.getElementById('dashboardContent').hidden = true;
+      var error = document.getElementById('errorPanel');
+      error.textContent = message || 'SNIC data could not be loaded.';
+      error.hidden = false;
+      SD.setText('syncLabel', 'Data unavailable');
+    }
+
+    function renderSnicDashboard(data) {
+      if (!data.ok) {
+        showSnicError(data.error || 'SNIC data could not be loaded.');
+        return;
+      }
+      SNIC_STATE.data = data;
+      document.getElementById('loadingPanel').hidden = true;
+      document.getElementById('errorPanel').hidden = true;
+      document.getElementById('dashboardContent').hidden = false;
+      var kpi = data.kpis || {};
+      SD.setText('syncLabel', 'Synced ' + (data.syncTime || 'just now'));
+      SD.setText('kpiTotal', SD.num(kpi.totalIncidents));
+      SD.setText('kpiTotalNote', (data.windowLabel || 'Full Year') + ' filtered incidents');
+      SD.setText('kpiRepeat', SD.num(kpi.repeatStudents));
+      SD.setText('kpiCuts', SD.num(kpi.classCuts));
+      SD.setText('kpiPeriod', snicPeriodDisplay(kpi.topPeriodLabel));
+      SD.setText('kpiPeriodNote', SD.num(kpi.topPeriodCount) + ' incidents in top period');
+      SD.setText('kpiLocation', kpi.topLocationLabel || '---');
+      SD.setText('kpiLocationNote', SD.num(kpi.topLocationCount) + ' incidents at top location');
+      SD.setText('kpiQuality', SD.percentLabel(kpi.qualityPct));
+      SD.setText('trendSub', 'Incidents during ' + (data.windowLabel || 'the selected window'));
+      renderSnicHeatmap(data.heatmap || {});
+      renderSnicMonths(data.monthData || []);
+      renderSnicReasonMix(data.reasonMix || []);
+      renderSnicReviewQueue(data.reviewQueue || []);
+      renderSnicStatus(data);
+    }
+
+    function snicPeriodDisplay(value) {
+      var text = String(value || '').replace(/^Period\s+/i,'').trim();
+      if (!text) return '---';
+      if (/^\d+$/.test(text)) {
+        var n = Number(text);
+        var suffix = n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th';
+        return n + suffix;
+      }
+      return text;
+    }
+
+    function renderSnicHeatmap(heatmap) {
+      var columns = SD.array(heatmap.columns);
+      var rows = SD.array(heatmap.rows);
+      SD.setHtml('heatmapHead', '<tr><th>Period</th>' + columns.map(function(col){ return '<th>' + SD.esc(col) + '</th>'; }).join('') + '</tr>');
+      if (!rows.length || !columns.length) {
+        SD.setHtml('heatmapBody', '<tr><td colspan="' + Math.max(columns.length + 1, 1) + '">No period/location rows were returned.</td></tr>');
+        return;
+      }
+      var max = Math.max(Number(heatmap.max || 0), 1);
+      SD.setHtml('heatmapBody', rows.map(function(row) {
+        var cells = SD.array(row.values).map(function(value) {
+          var count = Number(value || 0);
+          var ratio = count / max;
+          var color = ratio > .68 ? 'rgba(240,68,62,' + (.45 + ratio * .5).toFixed(2) + ')' : 'rgba(255,173,31,' + (.18 + ratio * .68).toFixed(2) + ')';
+          return '<td class="sd-heat-cell" style="background:' + color + '">' + SD.num(count) + '</td>';
+        }).join('');
+        return '<tr><th>' + SD.esc(snicPeriodDisplay(row.period)) + '</th>' + cells + '</tr>';
+      }).join(''));
+    }
+
+    function renderSnicMonths(items) {
+      var months = SD.array(items);
+      if (!months.length) {
+        SD.setHtml('monthChart', '<div class="sd-empty" style="width:100%;margin:0">No dated incidents in this window.</div>');
+        return;
+      }
+      var max = Math.max.apply(null, months.map(function(item){ return Number(item.count || 0); }).concat([1]));
+      SD.setHtml('monthChart', months.map(function(item) {
+        var count = Number(item.count || 0);
+        var height = Math.max(2, Math.round((count / max) * 88));
+        return '<div class="sd-month-item" title="' + SD.esc(item.label) + ': ' + SD.num(count) + '">' +
+          '<span class="sd-month-value">' + SD.num(count) + '</span>' +
+          '<span class="sd-month-bar" style="height:' + height + '%"></span>' +
+          '<span class="sd-month-label">' + SD.esc(item.label) + '</span></div>';
+      }).join(''));
+    }
+
+    function renderSnicReasonMix(items) {
+      var rows = SD.array(items).slice(0, 6);
+      if (!rows.length) {
+        SD.setHtml('reasonMix', '<p class="sd-panel-sub">No incident types were returned.</p>');
+        return;
+      }
+      var max = Math.max.apply(null, rows.map(function(item){ return Number(item.count || 0); }).concat([1]));
+      SD.setHtml('reasonMix', rows.map(function(item, index) {
+        var count = Number(item.count || 0);
+        var label = String(item.label || 'Unspecified');
+        var tone = /cut|fttc/i.test(label) ? ' red' : (index === 0 ? ' amber' : '');
+        return '<div class="sd-bar-row"><span class="sd-bar-label">' + SD.esc(label) + '</span><span class="sd-bar-track"><span class="sd-bar-fill' + tone + '" style="width:' + Math.max(4,Math.round(count / max * 100)) + '%"></span></span><strong class="sd-bar-value">' + SD.num(count) + '</strong></div>';
+      }).join(''));
+    }
+
+    function renderSnicReviewQueue(rows) {
+      var items = SD.array(rows);
+      SD.setHtml('reviewQueue', items.length ? items.map(function(row) {
+        var tone = /^(red|amber|green)$/.test(row.tone) ? row.tone : '';
+        return '<tr><td><span class="sd-signal-dot ' + tone + '"></span>' + SD.esc(row.signal) + '</td><td>' + SD.esc(row.evidence) + '</td><td>' + SD.esc(row.owner) + '</td><td>' + SD.esc(row.review) + '</td><td>' + SD.esc(row.nextAction) + '</td></tr>';
+      }).join('') : '<tr><td colspan="5">No system signals were returned.</td></tr>');
+    }
+
+    function renderSnicStatus(data) {
+      var status = data.dataStatus || {};
+      var healthy = status.sourceHealthy === true;
+      var quality = data.dataQuality || {};
+      SD.setHtml('dataStatus',
+        snicStatusRow('FY', 'Reporting window', data.windowLabel || 'Full Year', data.windowKey === 's1' ? 'Aug–Dec' : 'All loaded dates') +
+        snicStatusRow('DB', 'Source health', healthy ? 'Source healthy' : 'Review source', healthy ? 'Live sync' : SD.num(SD.array(status.warnings).length) + ' warning(s)') +
+        snicStatusRow('RW', 'Rows summarized', SD.num(status.rowCount), 'Aggregate only') +
+        snicStatusRow('DQ', 'Required fields', SD.percentLabel(quality.qualityPct), SD.num(quality.missingTotal) + ' missing values')
+      );
+      var source = data.source || {};
+      SD.setText('sourceNote', 'Source: ' + (source.title || 'SNIC Apps Data Sheet') + '. Student names and IDs are not sent to this standalone dashboard.');
+    }
+
+    function snicStatusRow(icon, label, value, detail) {
+      return '<div class="sd-status-row"><span class="sd-status-icon" aria-hidden="true">' + SD.esc(icon) + '</span><div><strong>' + SD.esc(label) + '</strong><span>' + SD.esc(detail) + '</span></div><em>' + SD.esc(value) + '</em></div>';
+    }
+
+    function exportSnicBrief() {
+      var data = SNIC_STATE.data;
+      if (!data) { SD.showToast('Load the dashboard before exporting.'); return; }
+      var k = data.kpis || {};
+      var rows = [
+        ['SNIC / Class Access Dashboard Brief', data.windowLabel || ''],
+        ['Last synced', data.syncTime || ''],
+        [],
+        ['Metric','Value'],
+        ['Total incidents', k.totalIncidents || 0],
+        ['Repeat students', k.repeatStudents || 0],
+        ['Class cuts / FTTC', k.classCuts || 0],
+        ['Top period', k.topPeriodLabel || '', k.topPeriodCount || 0],
+        ['Top location', k.topLocationLabel || '', k.topLocationCount || 0],
+        ['Data quality', SD.percentLabel(k.qualityPct)],
+        [],
+        ['Signal','Evidence','Owner','Review','Next Action']
+      ];
+      SD.array(data.reviewQueue).forEach(function(item){ rows.push([item.signal,item.evidence,item.owner,item.review,item.nextAction]); });
+      SD.downloadCsv('south-high-snic-dashboard-brief.csv', rows);
+      SD.showToast('SNIC brief downloaded.');
+    }
+
+    document.addEventListener('DOMContentLoaded', function(){ loadSnicDashboard(false); });
+  </script>
+<script>(function(){var b={"schoolName":"Oakridge High School","shortCode":"OHS","mascot":"Titans","tier1SloganShort":"PRIDE","tier1SloganFull":"Titans Lead With Pride","tier1RecognitionProgram":"Titan 300","primaryColor":"#0b2a58","accentColor":"#d97706","fiveStarEnabled":true,"archive":null};window.__SITE_BRANDING__=b;window._fiveStarEnabled=b.fiveStarEnabled!==false;if(b.primaryColor)document.documentElement.style.setProperty("--site-primary",b.primaryColor);if(b.accentColor)document.documentElement.style.setProperty("--site-accent",b.accentColor);})();</script>
+  <script src="./assets/demo-bar.js" defer></script>
+</body>
+</html>

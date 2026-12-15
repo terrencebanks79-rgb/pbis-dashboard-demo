@@ -1,0 +1,357 @@
+/* PBIS Portfolio Demo — Teacher Dashboard Mock RPCs */
+(function (global) {
+  'use strict';
+
+  global.PBIS_DEMO_RPC = global.PBIS_DEMO_RPC || {};
+
+  var activePasses = [
+    {
+      passId: 'PASS-101',
+      studentUid: '9001003',
+      studentName: 'Mateo Castillo',
+      grade: '11',
+      period: '3',
+      course: 'English 10',
+      room: 'B-204',
+      destination: 'Restroom',
+      durationMinutes: 6,
+      createdAt: new Date(Date.now() - 3 * 60000).toISOString(),
+      scheduledReturnAt: new Date(Date.now() + 3 * 60000).toISOString(),
+      status: 'active',
+      overdueMinutes: 0
+    }
+  ];
+
+  var kudosFeed = [
+    { id: 'K-1', from: 'Rachel Chen', to: 'Jordan Martinez', message: 'Thanks for sharing the PRIDE hallway slides with the 10th grade team!', date: '2026-12-13' },
+    { id: 'K-2', from: 'Dr. Maya Patel', to: 'Jordan Martinez', message: 'Awesome student engagement during walkthrough today!', date: '2026-12-11' },
+    { id: 'K-3', from: 'Elena Rodriguez', to: 'Devon Brooks', message: 'Appreciate the quick check-in on Mateo this week.', date: '2026-12-10' }
+  ];
+
+  var recentInteractions = [
+    { id: 'INT-1', uid: '9001005', studentName: 'Lucas Edwards', type: 'Positive Check-In', note: 'Praised strong essay draft and on-time arrival.', date: '2026-12-13', staff: 'Jordan Martinez' },
+    { id: 'INT-2', uid: '9001011', studentName: 'Liam Lopez', type: 'Parent Phone Call', note: 'Discussed tardy plan and upcoming unit quiz.', date: '2026-12-11', staff: 'Jordan Martinez' }
+  ];
+
+  function getTeacherStudents(db, teacherEmail) {
+    var matches = db.students.filter(function (s) {
+      return (s.schedule || []).some(function (p) { return p.teacherEmail === teacherEmail; });
+    });
+    return matches.length ? matches : db.students.slice(0, 32);
+  }
+
+  function buildTeacherDashboard(viewAs) {
+    var db = global.PBIS_DEMO_DB.get();
+    var teacher = db.staff.teachers.find(function (t) {
+      return viewAs && (t.email === viewAs || t.name === viewAs);
+    }) || db.staff.teachers[0];
+
+    var rosterStudents = getTeacherStudents(db, teacher.email);
+    var myRefs = db.referrals.filter(function (r) { return r.reporterEmail === teacher.email; });
+    if (myRefs.length < 4) myRefs = db.referrals.slice(0, 8);
+
+    var rosterSummary = rosterStudents.map(function (s) {
+      var perObj = (s.schedule || []).find(function (p) { return p.teacherEmail === teacher.email; }) || (s.schedule && s.schedule[0]) || { period: 1, course: teacher.course, room: teacher.room };
+      var lop = db.lopCases.find(function (c) { return c.studentId === s.id && c.status === 'Active LOP'; });
+      return {
+        id: s.id,
+        uid: s.id,
+        name: s.name,
+        fullName: s.fullName,
+        grade: String(s.grade),
+        period: String(perObj.period),
+        course: perObj.course,
+        room: perObj.room,
+        counselor: s.counselorName,
+        gpa: s.gpa,
+        gradeMark: s.gpa >= 3.2 ? 'A' : s.gpa >= 2.5 ? 'B' : s.gpa >= 1.9 ? 'C' : s.gpa >= 1.4 ? 'D' : 'F',
+        tardies: s.tardies,
+        cuts: s.cuts,
+        absences: s.absences,
+        attendanceRate: s.attendanceRate,
+        referrals: s.referralCount,
+        suspensions: s.suspensionCount,
+        tier: s.tier,
+        iep: s.isSped,
+        plan504: s.is504,
+        el: s.isEl,
+        hasLOP: !!lop,
+        escortOnly: s.tier === 3,
+        fiveStarPoints: s.fiveStarPoints,
+        photoUrl: s.avatar
+      };
+    });
+
+    var myLOP = rosterSummary.filter(function (s) { return s.hasLOP; }).map(function (s) {
+      return { id: s.uid, uid: s.uid, name: s.name, grade: s.grade, period: s.period, status: 'ACTIVE', expiration: '2027-01-29' };
+    });
+
+    var myEscort = rosterSummary.filter(function (s) { return s.escortOnly; }).map(function (s) {
+      return { id: s.uid, uid: s.uid, name: s.name, grade: s.grade, period: s.period, status: 'ACTIVE ESCORT', entryReason: 'Safety / Restorative Plan' };
+    });
+
+    var myWatch = rosterSummary.filter(function (s) { return s.tier >= 2; }).slice(0, 10);
+    var myLunch = db.detentions.slice(0, 6).map(function (d) {
+      return { id: d.studentId, uid: d.studentId, name: d.studentName, grade: String(d.grade), date: d.date, status: d.status, reason: d.reason };
+    });
+
+    var violMap = {};
+    myRefs.forEach(function (r) { violMap[r.behavior] = (violMap[r.behavior] || 0) + 1; });
+    var topViolations = Object.keys(violMap).map(function (k) { return { name: k, count: violMap[k] }; }).sort(function (a, b) { return b.count - a.count; });
+
+    var totalPoints = rosterSummary.reduce(function (sum, s) { return sum + Math.round(s.fiveStarPoints / 3); }, 0);
+    var ratio = myRefs.length ? (totalPoints / myRefs.length).toFixed(1) : String(totalPoints);
+
+    return {
+      email: teacher.email,
+      staffKey: teacher.name.toLowerCase(),
+      displayName: teacher.name,
+      department: teacher.dept,
+      room: teacher.room,
+      hasData: true,
+      myReferrals: myRefs.length,
+      topViolations: topViolations,
+      studentsReferred: myRefs.map(function (r) {
+        return { uid: r.studentId, name: r.studentName, grade: String(r.grade), count: 1, s1: 1, s2: 0, totalCount: 1, latestDate: r.date, behavior: r.behavior };
+      }),
+      myWatchStudents: myWatch,
+      myLOP: myLOP,
+      myEscort: myEscort,
+      myLunchDet: myLunch,
+      myLunchDetHistory: myLunch,
+      recentInterventions: recentInteractions,
+      struggling: rosterSummary.filter(function (s) { return s.gpa < 2.0; }).slice(0, 8),
+      mySpartan300: rosterSummary.filter(function (s) { return s.fiveStarPoints >= 50; }).slice(0, 10),
+      myPassData: { issued: 28, expired: 2, timeLost: '01:42:00', rank: '#4 of 12' },
+      myPassViolators: rosterSummary.filter(function (s) { return s.tardies >= 8; }).slice(0, 4),
+      passRestrictionStudents: myEscort,
+      teacherActivePasses: activePasses,
+      myPointsGiven: totalPoints,
+      ratio: ratio,
+      myLessons: 11,
+      lessonRankStr: '91.7% Complete',
+      cleanPct: '82.4',
+      schoolTotalODRs: db.referrals.length,
+      schoolTopViols: topViolations,
+      topEarners: rosterSummary.slice().sort(function (a, b) { return b.fiveStarPoints - a.fiveStarPoints; }).slice(0, 8),
+      kudosFeed: kudosFeed,
+      pointsByWeek: [42, 56, 61, 74],
+      recognitionTrend: 'up',
+      recognitionPct: 86,
+      myKudosReceived: kudosFeed.filter(function (k) { return k.to === teacher.name; }),
+      turnAroundStudents: rosterSummary.filter(function (s) { return s.tier === 2; }).slice(0, 4),
+      rosterSummary: rosterSummary,
+      suggestedRecognitions: rosterSummary.filter(function (s) { return s.tardies <= 2 && s.referrals === 0; }).slice(0, 5),
+      earlyWarningStudents: rosterSummary.filter(function (s) { return s.absences >= 8 || s.gpa < 1.8; }).slice(0, 6),
+      referralClosure: { total: myRefs.length, recent: 3, older: Math.max(0, myRefs.length - 3), avgDaysAgo: 4, byType: topViolations, recentList: myRefs.slice(0, 5) },
+      yoy: { months: ['Aug', 'Sep', 'Oct', 'Nov', 'Dec'], curr: [12, 18, 22, 16, 11], prev: [15, 22, 27, 20, 15], pctChange: '-16.2' },
+      periodBreakdown: [1, 2, 3, 4, 5, 6].map(function (p) {
+        return { period: 'P' + p, count: rosterSummary.filter(function (s) { return Number(s.period) === p; }).length, referrals: p === 3 ? 3 : 1 };
+      }),
+      repeatVisitors: rosterSummary.filter(function (s) { return s.referrals >= 2; }).slice(0, 5),
+      myViolationTrend: [2, 3, 2, 1, 1],
+      recentTeacherInteractions: recentInteractions,
+      tier23SupportByUid: {},
+      supportTodayByUid: {},
+      support7ByUid: {},
+      parentContactTodayByUid: {},
+      parentContact7ByUid: {},
+      supportMetrics: { totalInteractions: recentInteractions.length, parentContacts: 4, positiveCheckIns: 9 },
+      morningPulse: [
+        { type: 'info', title: 'PRIDE Weekly Focus: Respectful Transitions', detail: '3-minute advisory slide deck ready for Period 2.' },
+        { type: 'watch', title: myEscort.length + ' Escort Protocol Student(s) on Roster', detail: 'Check before issuing independent hallway passes.' }
+      ],
+      teacherHomePayload: {
+        todayThree: myWatch.slice(0, 3).map(function (s, idx) {
+          return { uid: s.uid, name: s.name, grade: s.grade, rank: idx + 1, tag: s.escortOnly ? 'restriction' : 'support', badgeType: s.escortOnly ? 'red' : 'blue', title: s.name + ' — Quick Check-In', reason: s.escortOnly ? 'Escort protocol active' : 'Recent tardy/attendance shift', actionLabel: 'Check in' };
+        })
+      },
+      dataFreshness: {
+        syncTime: '12/14/2026 @ 8:00 AM',
+        generatedAt: '2026-12-14T08:00:00Z',
+        sources: [
+          { name: 'Behavior', status: 'current', updatedAt: '2026-12-14' },
+          { name: 'Attendance', status: 'current', updatedAt: '2026-12-14' },
+          { name: 'Grades', status: 'current', updatedAt: '2026-12-08' },
+          { name: 'Roster', status: 'current', updatedAt: '2026-12-14' }
+        ],
+        staleCount: 0,
+        missingCount: 0
+      },
+      syncTime: '12/14/2026 @ 8:00 AM',
+      fiveStarEnabled: true,
+      siteBranding: global.__SITE_BRANDING__ || db.meta,
+      _payloadProfile: 'full',
+      _fullPayloadDeferred: false
+    };
+  }
+
+  Object.assign(global.PBIS_DEMO_RPC, {
+    getTeacherDashboardBootstrap: function (viewAs) {
+      var dash = buildTeacherDashboard(viewAs);
+      return {
+        dashboard: dash,
+        deansList: global.PBIS_DEMO_RPC.getDeansList(),
+        fiveStarEnabled: true,
+        siteBranding: dash.siteBranding
+      };
+    },
+    getTeacherDashboardData: function () {
+      return buildTeacherDashboard();
+    },
+    getTeacherDashboardDataAs: function (viewAs) {
+      return buildTeacherDashboard(viewAs);
+    },
+    getDeansList: function () {
+      var db = global.PBIS_DEMO_DB.get();
+      return {
+        ok: true,
+        rows: db.referrals.slice(0, 10).map(function (r) {
+          return { id: r.id, uid: r.studentId, studentName: r.studentName, grade: r.grade, date: r.date, behavior: r.behavior, status: r.status };
+        })
+      };
+    },
+    getTeacherSchoolContextPayload: function () {
+      var db = global.PBIS_DEMO_DB.get();
+      return {
+        ok: true,
+        payload: {
+          schoolTotalODRs: db.referrals.length,
+          yoy: { months: ['Aug', 'Sep', 'Oct', 'Nov', 'Dec'], curr: [12, 18, 22, 16, 11], prev: [15, 22, 27, 20, 15], pctChange: '-16.2' },
+          byTheNumbers: { enrollment: db.students.length, referrals: db.referrals.length, zeroOnePct: 81.4 },
+          deptAvg: { dept: 'English', avgReferrals: 6.2, myReferrals: 5 },
+          deptTable: [
+            { dept: 'English', avg: 6.2 },
+            { dept: 'Mathematics', avg: 7.4 },
+            { dept: 'Science', avg: 5.8 },
+            { dept: 'Social Studies', avg: 4.9 }
+          ],
+          syncTime: '12/14/2026 @ 8:00 AM',
+          _schoolContextLoaded: true
+        }
+      };
+    },
+    getTeacherReferralPayload: function (viewAs) {
+      var dash = buildTeacherDashboard(viewAs);
+      return { ok: true, payload: { myReferrals: dash.myReferrals, studentsReferred: dash.studentsReferred, topViolations: dash.topViolations } };
+    },
+    getTeacherReferralStudentSemesterCounts: function () {
+      var db = global.PBIS_DEMO_DB.get();
+      var counts = {};
+      var schoolTotals = {};
+      db.students.forEach(function (s) {
+        counts[s.id] = { s1: s.referralCount, s2: 0 };
+        schoolTotals[s.id] = s.referralCount;
+      });
+      return { ok: true, counts: counts, schoolTotals: schoolTotals };
+    },
+    getTeacherInterventionEscortPayload: function (viewAs) {
+      var dash = buildTeacherDashboard(viewAs);
+      return { ok: true, myEscort: dash.myEscort, myLOP: dash.myLOP, myWatchStudents: dash.myWatchStudents };
+    },
+    getTeacherRosterClassAttendance: function () {
+      var db = global.PBIS_DEMO_DB.get();
+      var byUid = {};
+      db.students.forEach(function (s) {
+        byUid[s.id] = { tardies: s.tardies, cuts: s.cuts, absences: s.absences, attendanceRate: s.attendanceRate };
+      });
+      return { ok: true, byUid: byUid };
+    },
+    getTeacherStudentClassAttendance: function (uid) {
+      return global.PBIS_DEMO_RPC.getStudentDrawerClassAttendance(uid);
+    },
+    getTeacherRosterSupportAlerts: function () {
+      return { ok: true, alerts: [] };
+    },
+    getTeacherStudentAcademicSnapshot: function (uid) {
+      var st = global.PBIS_DEMO_DB.findStudent(uid);
+      if (!st) return { ok: true, courses: [], gpa: 0 };
+      return {
+        ok: true,
+        gpa: st.gpa,
+        failingCourses: st.failingCourses,
+        courses: (st.schedule || []).map(function (c) {
+          return { period: c.period, course: c.course, teacher: c.teacherName, grade: st.gpa >= 2.5 ? 'B' : 'C-', pct: Math.round(st.gpa * 23 + 12) };
+        })
+      };
+    },
+    getTeacherTardyQuarterComparison: function () {
+      return { ok: true, q1: 118, q2: 96, deltaPct: -18.6 };
+    },
+    getTeacherDashboardPassState: function () {
+      return { ok: true, activePasses: activePasses, recentPasses: activePasses };
+    },
+    issueTeacherDashboardPass: function (req) {
+      var pass = {
+        passId: 'PASS-' + (100 + activePasses.length + 1),
+        studentUid: String((req && req.studentUid) || '9001001'),
+        studentName: (req && req.studentName) || 'Aiden Alvarez',
+        grade: String((req && req.grade) || '10'),
+        period: String((req && req.period) || '3'),
+        course: (req && req.course) || 'English 10',
+        room: 'B-204',
+        destination: (req && req.destination) || 'Restroom',
+        durationMinutes: Number((req && req.durationMinutes) || 6),
+        createdAt: new Date().toISOString(),
+        scheduledReturnAt: new Date(Date.now() + 6 * 60000).toISOString(),
+        status: 'active',
+        overdueMinutes: 0
+      };
+      activePasses.unshift(pass);
+      return { ok: true, pass: pass, activePasses: activePasses };
+    },
+    returnTeacherDashboardPass: function (passId) {
+      activePasses = activePasses.filter(function (p) { return p.passId !== passId; });
+      return { ok: true, activePasses: activePasses };
+    },
+    logTeacherInteraction: function (payload) {
+      var rec = {
+        id: 'INT-' + (recentInteractions.length + 1),
+        uid: (payload && payload.uid) || '',
+        studentName: (payload && payload.studentName) || 'Student',
+        type: (payload && payload.type) || 'Check-In',
+        note: (payload && payload.note) || 'Logged in portfolio demo.',
+        date: '2026-12-14',
+        staff: 'Jordan Martinez'
+      };
+      recentInteractions.unshift(rec);
+      return { ok: true, interaction: rec, recentTeacherInteractions: recentInteractions };
+    },
+    postKudos: function (payload) {
+      var item = {
+        id: 'K-' + (kudosFeed.length + 1),
+        from: 'Jordan Martinez',
+        to: (payload && (payload.to || payload.recipient)) || 'Oakridge Staff',
+        message: (payload && payload.message) || 'Great teamwork!',
+        date: '2026-12-14'
+      };
+      kudosFeed.unshift(item);
+      return { ok: true, kudos: item, kudosFeed: kudosFeed };
+    },
+    getSupportResources: function () {
+      return {
+        ok: true,
+        resources: [
+          { id: 'RES-1', title: 'PRIDE Classroom Expectations Poster (PDF)', category: 'Tier 1', updatedAt: '2026-09-01' },
+          { id: 'RES-2', title: 'Restorative Conversation Quick Guide', category: 'Tier 2', updatedAt: '2026-10-12' },
+          { id: 'RES-3', title: 'Passing Period Active Supervision Map', category: 'Schoolwide', updatedAt: '2026-11-03' }
+        ]
+      };
+    },
+    teacherOverrideOwnGrade: function () {
+      return { ok: true, message: 'Demo Mode: Grade override saved locally.' };
+    },
+    clearTeacherDashboardCache: function () {
+      return { ok: true, message: 'Demo Mode: Cache refreshed.' };
+    },
+    warmTeacherClassAttendanceIndex: function () {
+      return { ok: true };
+    },
+    exportDataToGoogleSheet: function () {
+      return { ok: true, demoSimulated: true, message: 'Demo Mode: Google Sheet export simulated.' };
+    },
+    uploadSupportResource: function () {
+      return { ok: true, demoSimulated: true, message: 'Demo Mode: Resource upload simulated.' };
+    }
+  });
+})(window);

@@ -1,0 +1,12 @@
+{
+  "name": "pbis-dashboard-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Static portfolio demo of the Multi-Role PBIS Command Center Dashboard using 100% synthetic data.",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "serve": "node scripts/serve.mjs",
+    "lint:privacy": "node scripts/privacy-check.mjs"
+  }
+}

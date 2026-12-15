@@ -1,0 +1,17 @@
+{
+  "schoolName": "Oakridge High School",
+  "shortCode": "OHS",
+  "schoolYear": "26-27",
+  "workbooks": [
+    {
+      "file": "Oakridge High PBIS Command Center 2026-2027 (DEMO).xlsx",
+      "tabs": 117,
+      "rows": 3966
+    },
+    {
+      "file": "Oakridge High PBIS Attendance Data 2026-2027 (DEMO).xlsx",
+      "tabs": 12,
+      "rows": 1429
+    }
+  ]
+}
