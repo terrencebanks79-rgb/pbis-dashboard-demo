@@ -267,7 +267,10 @@
         incidentDayDenominator: instructionalDays,
         incidentDayBasis: 'Instructional calendar days',
         frequencyBands: { zeroOrOne: zeroOrOne, twoToFive: twoToFive, sixOrMore: sixOrMore },
-        majorMinor: { major: majorCount, minor: minorCount, other: 0 },
+        majorMinor: [
+          { label: 'Major', key: 'major', count: majorCount, pct: refs.length ? +((majorCount / refs.length) * 100).toFixed(1) : 0 },
+          { label: 'Minor', key: 'minor', count: minorCount, pct: refs.length ? +((minorCount / refs.length) * 100).toFixed(1) : 0 }
+        ],
         behaviors: behaviors,
         behaviorCategories: behaviors,
         groupPatterns: {
@@ -540,6 +543,7 @@
             dimensionKey: 'grade',
             dimension: 'Grade level',
             outcomeKey: 'odr',
+            outcome: 'Office Referrals',
             title: 'Referrals by Grade Level',
             rows: ['9', '10', '11', '12'].map(function (g) {
               var grp = students.filter(function (s) { return String(s.grade) === g; });
@@ -552,6 +556,7 @@
             dimensionKey: 'grade',
             dimension: 'Grade level',
             outcomeKey: 'suspension',
+            outcome: 'Suspensions',
             title: 'Suspensions by Grade Level',
             rows: ['9', '10', '11', '12'].map(function (g) {
               var grp = students.filter(function (s) { return String(s.grade) === g; });
@@ -564,6 +569,7 @@
             dimensionKey: 'disability',
             dimension: 'Special education (IEP)',
             outcomeKey: 'odr',
+            outcome: 'Office Referrals',
             title: 'Students with Disabilities (IEP)',
             rows: [
               { group: 'IEP Students', enrollment: students.filter(function (s) { return s.isSped; }).length, enrolled: students.filter(function (s) { return s.isSped; }).length, students: students.filter(function (s) { return s.isSped && s.referralCount > 0; }).length, groupRate: 24.5, rate: 24.5, comparisonRate: 21.8, riskRatio: 1.12, status: 'Watch' },
@@ -574,6 +580,7 @@
             dimensionKey: 'el',
             dimension: 'English learner status',
             outcomeKey: 'odr',
+            outcome: 'Office Referrals',
             title: 'English Learners (EL)',
             rows: [
               { group: 'English Learners', enrollment: students.filter(function (s) { return s.isEl; }).length, enrolled: students.filter(function (s) { return s.isEl; }).length, students: students.filter(function (s) { return s.isEl && s.referralCount > 0; }).length, groupRate: 20.4, rate: 20.4, comparisonRate: 22.1, riskRatio: 0.92, status: 'On Track' },
