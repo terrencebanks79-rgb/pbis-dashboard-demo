@@ -6,6 +6,30 @@
   <meta name="pbis-demo-view" content="index.html">
   <title>__APP_TITLE__ — Interactive Portfolio Demo</title>
   <link rel="icon" type="image/svg+xml" href="__DEMO_LOGO_BASE64__">
+  <script>
+    (function () {
+      var sp = new URLSearchParams(window.location.search || '');
+      if (sp.get('viewas')) {
+        window.location.replace('./teacher.html?viewas=' + encodeURIComponent(sp.get('viewas')));
+      } else if (sp.get('viewascounselor')) {
+        window.location.replace('./counselor.html?viewascounselor=' + encodeURIComponent(sp.get('viewascounselor')));
+      } else if (sp.get('viewassped')) {
+        window.location.replace('./sped.html');
+      } else if (sp.get('tier1') || sp.get('view') === 'tier1') {
+        window.location.replace('./tier1.html');
+      } else if (sp.get('lopattendance') || sp.get('view') === 'lopattendance') {
+        window.location.replace('./lop-attendance.html');
+      } else if (sp.get('lopbehavior') || sp.get('view') === 'lopbehavior') {
+        window.location.replace('./lop-behavior.html');
+      } else if (sp.get('attendance') || sp.get('view') === 'attendance') {
+        window.location.replace('./attendance.html');
+      } else if (sp.get('security') || sp.get('view') === 'security') {
+        window.location.replace('./security.html');
+      } else if (sp.get('snicdashboard') || sp.get('view') === 'snic') {
+        window.location.replace('./snic.html');
+      }
+    })();
+  </script>
   <script src="./assets/demo-seed.js"></script>
   <script src="./assets/demo-data.js"></script>
   <style>

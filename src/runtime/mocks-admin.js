@@ -437,6 +437,33 @@
         return { name: t.name, email: t.email, room: t.room };
       });
     },
+    getTeacherListByDepartment: function () {
+      var db = global.PBIS_DEMO_DB.get();
+      var teachers = (db.staff.teachers || []).map(function (t) {
+        var parts = String(t.name || '').trim().split(/\s+/);
+        var ids201Name = parts.length >= 2 ? (parts[parts.length - 1] + ', ' + parts[0]) : t.name;
+        // Collect unique courses taught by this teacher across USTUDWN schedules
+        var courseSet = {};
+        if (t.course) courseSet[t.course] = true;
+        (db.students || []).forEach(function (s) {
+          (s.schedule || []).forEach(function (p) {
+            if (p.teacherEmail === t.email && p.course) courseSet[p.course] = true;
+          });
+        });
+        return {
+          ids201Name: ids201Name,
+          name: t.name,
+          displayName: t.name,
+          email: t.email,
+          department: t.dept || 'Faculty',
+          room: t.room || '',
+          courses: Object.keys(courseSet)
+        };
+      }).sort(function (a, b) {
+        return String(a.ids201Name).localeCompare(String(b.ids201Name));
+      });
+      return { ok: true, teachers: teachers };
+    },
     getAdminSurveyCatalog: function () {
       return {
         ok: true,

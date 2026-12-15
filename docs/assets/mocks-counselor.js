@@ -70,8 +70,15 @@
 
   function buildCounselorDashboard(targetEmail) {
     var db = global.PBIS_DEMO_DB.get();
+    var resolvedTarget = targetEmail;
+    if (!resolvedTarget) {
+      try {
+        var sp = new URLSearchParams(global.location.search || '');
+        resolvedTarget = sp.get('viewascounselor') || sp.get('counselor') || '';
+      } catch (e) {}
+    }
     var counselor = db.staff.counselors.find(function (c) {
-      return targetEmail && (c.email === targetEmail || c.name === targetEmail);
+      return resolvedTarget && (c.email.toLowerCase() === String(resolvedTarget).toLowerCase() || c.name.toLowerCase() === String(resolvedTarget).toLowerCase());
     }) || db.staff.counselors[0];
 
     var caseloadStudents = db.students

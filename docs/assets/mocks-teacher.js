@@ -97,10 +97,21 @@
       });
   }
 
+  function resolveViewAsTeacherEmail(explicitViewAs) {
+    if (explicitViewAs) return String(explicitViewAs).trim();
+    try {
+      var sp = new URLSearchParams(global.location.search || '');
+      var q = sp.get('viewas') || sp.get('teacher') || '';
+      if (q) return q.trim();
+    } catch (e) {}
+    return '';
+  }
+
   function buildTeacherDashboard(viewAs) {
     var db = global.PBIS_DEMO_DB.get();
+    var targetEmail = resolveViewAsTeacherEmail(viewAs);
     var teacher = db.staff.teachers.find(function (t) {
-      return viewAs && (t.email === viewAs || t.name === viewAs);
+      return targetEmail && (t.email.toLowerCase() === targetEmail.toLowerCase() || t.name.toLowerCase() === targetEmail.toLowerCase());
     }) || db.staff.teachers[0];
 
     var rosterStudents = getTeacherStudents(db, teacher.email);

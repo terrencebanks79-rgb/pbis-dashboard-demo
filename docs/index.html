@@ -6,6 +6,30 @@
   <meta name="pbis-demo-view" content="index.html">
   <title>Oakridge PBIS Command — Interactive Portfolio Demo</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InNoaWVsZEJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiMwYjJhNTgiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjMTY0Mjg1Ii8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJnb2xkVHJpbSIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjZjU5ZTBiIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI2Q5NzcwNiIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHBhdGggZD0iTTYwIDYgTDEwNiAyNCBWNjAgQzEwNiA4OCA4NiAxMDcgNjAgMTE1IEMzNCAxMDcgMTQgODggMTQgNjAgVjI0IFoiIGZpbGw9InVybCgjc2hpZWxkQmcpIiBzdHJva2U9InVybCgjZ29sZFRyaW0pIiBzdHJva2Utd2lkdGg9IjUiLz4KICA8cGF0aCBkPSJNNjAgMTYgTDk2IDMwIFY1OCBDOTYgODEgODAgOTYgNjAgMTAzIEM0MCA5NiAyNCA4MSAyNCA1OCBWMzAgWiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJyZ2JhKDI1NSwyNTUsMjU1LDAuMjIpIiBzdHJva2Utd2lkdGg9IjEuNSIvPgogIDx0ZXh0IHg9IjYwIiB5PSI2NCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9Ikdlb3JnaWEsIHNlcmlmIiBmb250LXdlaWdodD0iNzAwIiBmb250LXNpemU9IjM0IiBmaWxsPSIjZmZmZmZmIiBsZXR0ZXItc3BhY2luZz0iMSI+T0hTPC90ZXh0PgogIDxyZWN0IHg9IjMzIiB5PSI3MyIgd2lkdGg9IjU0IiBoZWlnaHQ9IjMiIHJ4PSIxLjUiIGZpbGw9InVybCgjZ29sZFRyaW0pIi8+CiAgPHRleHQgeD0iNjAiIHk9IjkwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiNmZGU2OGEiIGxldHRlci1zcGFjaW5nPSIyLjIiPlRJVEFOUzwvdGV4dD4KPC9zdmc+">
+  <script>
+    (function () {
+      var sp = new URLSearchParams(window.location.search || '');
+      if (sp.get('viewas')) {
+        window.location.replace('./teacher.html?viewas=' + encodeURIComponent(sp.get('viewas')));
+      } else if (sp.get('viewascounselor')) {
+        window.location.replace('./counselor.html?viewascounselor=' + encodeURIComponent(sp.get('viewascounselor')));
+      } else if (sp.get('viewassped')) {
+        window.location.replace('./sped.html');
+      } else if (sp.get('tier1') || sp.get('view') === 'tier1') {
+        window.location.replace('./tier1.html');
+      } else if (sp.get('lopattendance') || sp.get('view') === 'lopattendance') {
+        window.location.replace('./lop-attendance.html');
+      } else if (sp.get('lopbehavior') || sp.get('view') === 'lopbehavior') {
+        window.location.replace('./lop-behavior.html');
+      } else if (sp.get('attendance') || sp.get('view') === 'attendance') {
+        window.location.replace('./attendance.html');
+      } else if (sp.get('security') || sp.get('view') === 'security') {
+        window.location.replace('./security.html');
+      } else if (sp.get('snicdashboard') || sp.get('view') === 'snic') {
+        window.location.replace('./snic.html');
+      }
+    })();
+  </script>
   <script src="./assets/demo-seed.js"></script>
   <script src="./assets/demo-data.js"></script>
   <style>
