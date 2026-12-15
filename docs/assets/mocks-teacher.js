@@ -40,6 +40,60 @@
     return matches.length ? matches : db.students.slice(0, 32);
   }
 
+  function buildStudentScheduleAndGrades(s, teacherEmail) {
+    var gradesList = ['A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D', 'F'];
+    var baseIdx = s.gpa >= 3.5 ? 0 : s.gpa >= 3.0 ? 2 : s.gpa >= 2.4 ? 4 : s.gpa >= 1.9 ? 6 : 8;
+    var sched = (s.schedule || []).map(function (c, i) {
+      var gIdx = Math.min(gradesList.length - 1, Math.max(0, baseIdx + ((i % 3) - 1)));
+      var letter = gradesList[gIdx];
+      var pct = Math.max(52, Math.min(98, 96 - gIdx * 4));
+      var tCount = Math.max(0, Math.floor(s.tardies / 6) + (i < (s.tardies % 6) ? 1 : 0));
+      var cCount = Math.max(0, Math.floor(s.cuts / 6) + (i < (s.cuts % 6) ? 1 : 0));
+      var aCount = Math.max(0, Math.floor(s.absences / 6) + (i < (s.absences % 6) ? 1 : 0));
+      return {
+        period: Number(c.period || (i + 1)),
+        course: c.course || 'Core Course',
+        teacher: c.teacherName || 'Oakridge Faculty',
+        tName: c.teacherName || 'Oakridge Faculty',
+        teacherEmail: c.teacherEmail || '',
+        room: c.room || 'B-101',
+        grade: letter,
+        mark: letter,
+        pct: pct,
+        canOverride: !!(teacherEmail && c.teacherEmail === teacherEmail),
+        tardies: tCount,
+        cuts: cCount,
+        absences: aCount,
+        isCurrentClass: !!(teacherEmail && c.teacherEmail === teacherEmail)
+      };
+    });
+    return sched;
+  }
+
+  function buildStudentIncidents(s, db) {
+    return db.referrals
+      .filter(function (r) { return String(r.studentId) === String(s.id); })
+      .map(function (r) {
+        return {
+          id: r.id,
+          date: r.date,
+          incidentDate: r.date,
+          behavior: r.behavior,
+          category: r.behavior,
+          violation: r.behavior,
+          severity: r.severity,
+          location: r.location,
+          reporter: r.reporterName,
+          action: r.actionTaken,
+          dispositions: [r.actionTaken],
+          isPending: r.status === 'Open',
+          status: r.status,
+          daysOpen: r.status === 'Open' ? 3 : 0,
+          semester: 'S1'
+        };
+      });
+  }
+
   function buildTeacherDashboard(viewAs) {
     var db = global.PBIS_DEMO_DB.get();
     var teacher = db.staff.teachers.find(function (t) {
@@ -51,9 +105,12 @@
     if (myRefs.length < 4) myRefs = db.referrals.slice(0, 8);
 
     var rosterSummary = rosterStudents.map(function (s, idx) {
-      var perObj = (s.schedule || []).find(function (p) { return p.teacherEmail === teacher.email; }) || (s.schedule && s.schedule[0]) || { period: (idx % 6) + 1, course: teacher.course, room: teacher.room };
-      var pNum = Number(perObj.period || ((idx % 6) + 1));
+      var fullRows = buildStudentScheduleAndGrades(s, teacher.email);
+      var myRow = fullRows.find(function (p) { return p.teacherEmail === teacher.email; }) || fullRows[0] || { period: (idx % 6) + 1, course: teacher.course, room: teacher.room, tardies: s.tardies, cuts: s.cuts, absences: s.absences, grade: 'B' };
+      var pNum = Number(myRow.period || ((idx % 6) + 1));
       var lop = db.lopCases.find(function (c) { return c.studentId === s.id && c.status === 'Active LOP'; });
+      var incs = buildStudentIncidents(s, db);
+      var readGrade = Math.max(6, Math.min(12, s.grade - (s.isSped ? 2 : (s.isEl ? 1 : 0))));
       // Add 3 upcoming birthdays within the next 14 days (relative to Dec 14)
       var bday = idx === 1 ? '12-16' : idx === 4 ? '12-20' : idx === 9 ? '12-25' : '';
       return {
@@ -63,17 +120,26 @@
         fullName: s.fullName,
         grade: String(s.grade),
         period: String(pNum),
-        periods: [{ period: pNum, course: perObj.course || teacher.course, room: perObj.room || teacher.room, tardies: s.tardies, cuts: s.cuts }],
-        course: perObj.course || teacher.course,
-        room: perObj.room || teacher.room,
+        periods: [{ period: pNum, course: myRow.course, room: myRow.room, teacher: teacher.name, tardies: myRow.tardies, cuts: myRow.cuts, absences: myRow.absences }],
+        schedule: fullRows,
+        allCourseGrades: fullRows,
+        courseGrades: fullRows,
+        classAttendance: fullRows,
+        _allClassAttendanceLoaded: true,
+        course: myRow.course,
+        room: myRow.room,
         counselor: s.counselorName,
+        counselorEmail: s.counselorEmail,
+        readingLevel: 'Grade ' + readGrade,
+        readingGradeLevel: readGrade,
         gpa: s.gpa,
-        gradeMark: s.gpa >= 3.2 ? 'A' : s.gpa >= 2.5 ? 'B' : s.gpa >= 1.9 ? 'C' : s.gpa >= 1.4 ? 'D' : 'F',
+        gradeMark: myRow.grade,
         tardies: s.tardies,
         cuts: s.cuts,
         absences: s.absences,
         attendanceRate: s.attendanceRate,
-        referrals: s.referralCount,
+        referrals: incs.length,
+        incidents: incs,
         suspensions: s.suspensionCount,
         tier: s.tier,
         iep: s.isSped,
@@ -254,30 +320,59 @@
       var dash = buildTeacherDashboard(viewAs);
       return { ok: true, myEscort: dash.myEscort, myLOP: dash.myLOP, myWatchStudents: dash.myWatchStudents };
     },
-    getTeacherRosterClassAttendance: function () {
+    getTeacherRosterClassAttendance: function (uids) {
       var db = global.PBIS_DEMO_DB.get();
+      var teacher = db.staff.teachers[0] || { email: 'j.martinez@oakridgeusd.edu' };
       var byUid = {};
-      db.students.forEach(function (s) {
-        byUid[s.id] = { tardies: s.tardies, cuts: s.cuts, absences: s.absences, attendanceRate: s.attendanceRate };
+      var gradesByUid = {};
+      var targetIds = Array.isArray(uids) && uids.length ? uids : db.students.slice(0, 170).map(function (s) { return s.id; });
+      targetIds.forEach(function (rawId) {
+        var uid = String(rawId || '').trim();
+        var s = global.PBIS_DEMO_DB.findStudent(uid);
+        if (!s) return;
+        var rows = buildStudentScheduleAndGrades(s, teacher.email);
+        byUid[uid] = rows;
+        gradesByUid[uid] = rows;
       });
-      return { ok: true, byUid: byUid };
+      return { ok: true, byUid: byUid, gradesByUid: gradesByUid };
     },
     getTeacherStudentClassAttendance: function (uid) {
-      return global.PBIS_DEMO_RPC.getStudentDrawerClassAttendance(uid);
+      var s = global.PBIS_DEMO_DB.findStudent(uid);
+      if (!s) return { ok: true, rows: [], classAttendance: [] };
+      var db = global.PBIS_DEMO_DB.get();
+      var teacher = db.staff.teachers[0] || { email: 'j.martinez@oakridgeusd.edu' };
+      var rows = buildStudentScheduleAndGrades(s, teacher.email);
+      return { ok: true, uid: s.id, rows: rows, classAttendance: rows };
     },
     getTeacherRosterSupportAlerts: function () {
       return { ok: true, alerts: [] };
     },
     getTeacherStudentAcademicSnapshot: function (uid) {
+      var db = global.PBIS_DEMO_DB.get();
       var st = global.PBIS_DEMO_DB.findStudent(uid);
-      if (!st) return { ok: true, courses: [], gpa: 0 };
+      if (!st) return { ok: true, courses: [], grades: [], allCourseGrades: [], classAttendance: [], schedule: [], gpa: 0 };
+      var teacher = db.staff.teachers[0] || { email: 'j.martinez@oakridgeusd.edu' };
+      var rows = buildStudentScheduleAndGrades(st, teacher.email);
+      var readGrade = Math.max(6, Math.min(12, st.grade - (st.isSped ? 2 : (st.isEl ? 1 : 0))));
       return {
         ok: true,
+        uid: st.id,
         gpa: st.gpa,
         failingCourses: st.failingCourses,
-        courses: (st.schedule || []).map(function (c) {
-          return { period: c.period, course: c.course, teacher: c.teacherName, grade: st.gpa >= 2.5 ? 'B' : 'C-', pct: Math.round(st.gpa * 23 + 12) };
-        })
+        counselor: st.counselorName,
+        counselorEmail: st.counselorEmail,
+        readingLevel: 'Grade ' + readGrade,
+        courses: rows,
+        grades: rows,
+        courseGrades: rows,
+        allCourseGrades: rows,
+        schedule: rows,
+        classAttendance: rows,
+        incidents: buildStudentIncidents(st, db),
+        sourceStatus: {
+          attendance: { ok: true, error: '' },
+          grades: { ok: true, error: '' }
+        }
       };
     },
     getTeacherTardyQuarterComparison: function () {
