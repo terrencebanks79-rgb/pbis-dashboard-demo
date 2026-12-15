@@ -50,18 +50,22 @@
     var myRefs = db.referrals.filter(function (r) { return r.reporterEmail === teacher.email; });
     if (myRefs.length < 4) myRefs = db.referrals.slice(0, 8);
 
-    var rosterSummary = rosterStudents.map(function (s) {
-      var perObj = (s.schedule || []).find(function (p) { return p.teacherEmail === teacher.email; }) || (s.schedule && s.schedule[0]) || { period: 1, course: teacher.course, room: teacher.room };
+    var rosterSummary = rosterStudents.map(function (s, idx) {
+      var perObj = (s.schedule || []).find(function (p) { return p.teacherEmail === teacher.email; }) || (s.schedule && s.schedule[0]) || { period: (idx % 6) + 1, course: teacher.course, room: teacher.room };
+      var pNum = Number(perObj.period || ((idx % 6) + 1));
       var lop = db.lopCases.find(function (c) { return c.studentId === s.id && c.status === 'Active LOP'; });
+      // Add 3 upcoming birthdays within the next 14 days (relative to Dec 14)
+      var bday = idx === 1 ? '12-16' : idx === 4 ? '12-20' : idx === 9 ? '12-25' : '';
       return {
         id: s.id,
         uid: s.id,
         name: s.name,
         fullName: s.fullName,
         grade: String(s.grade),
-        period: String(perObj.period),
-        course: perObj.course,
-        room: perObj.room,
+        period: String(pNum),
+        periods: [{ period: pNum, course: perObj.course || teacher.course, room: perObj.room || teacher.room, tardies: s.tardies, cuts: s.cuts }],
+        course: perObj.course || teacher.course,
+        room: perObj.room || teacher.room,
         counselor: s.counselorName,
         gpa: s.gpa,
         gradeMark: s.gpa >= 3.2 ? 'A' : s.gpa >= 2.5 ? 'B' : s.gpa >= 1.9 ? 'C' : s.gpa >= 1.4 ? 'D' : 'F',
@@ -78,6 +82,7 @@
         hasLOP: !!lop,
         escortOnly: s.tier === 3,
         fiveStarPoints: s.fiveStarPoints,
+        birthday: bday,
         photoUrl: s.avatar
       };
     });
@@ -276,7 +281,18 @@
       };
     },
     getTeacherTardyQuarterComparison: function () {
-      return { ok: true, q1: 118, q2: 96, deltaPct: -18.6 };
+      return {
+        ok: true,
+        quarters: [
+          { label: 'Q1', total: 48, days: 43, current: false, periods: { 1: 12, 2: 9, 3: 14, 4: 6, 5: 4, 6: 3 } },
+          { label: 'Q2', total: 36, days: 39, current: true, periods: { 1: 8, 2: 7, 3: 11, 4: 5, 5: 3, 6: 2 } },
+          { label: 'Q3', total: 0, days: 0, current: false, periods: {} },
+          { label: 'Q4', total: 0, days: 0, current: false, periods: {} }
+        ],
+        q1: 48,
+        q2: 36,
+        deltaPct: -25.0
+      };
     },
     getTeacherDashboardPassState: function () {
       return { ok: true, activePasses: activePasses, recentPasses: activePasses };
