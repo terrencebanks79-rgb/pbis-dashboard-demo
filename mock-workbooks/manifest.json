@@ -2,16 +2,17 @@
   "schoolName": "Oakridge High School",
   "shortCode": "OHS",
   "schoolYear": "26-27",
+  "totalStudents": 2500,
   "workbooks": [
     {
       "file": "Oakridge High PBIS Command Center 2026-2027 (DEMO).xlsx",
       "tabs": 117,
-      "rows": 3966
+      "rows": 46629
     },
     {
       "file": "Oakridge High PBIS Attendance Data 2026-2027 (DEMO).xlsx",
       "tabs": 12,
-      "rows": 1429
+      "rows": 12168
     }
   ]
 }
