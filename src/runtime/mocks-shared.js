@@ -28,15 +28,20 @@
     },
     getStudentPhotoImage: function (studentId) {
       var st = global.PBIS_DEMO_DB.findStudent(studentId);
-      return { ok: true, uid: String(studentId || ''), dataUrl: st ? st.avatar : '' };
+      var url = st ? st.avatar : '';
+      return { ok: true, uid: String(studentId || ''), status: url ? 'ok' : 'missing', dataUrl: url, cacheHit: true };
     },
     getStudentPhotoImages: function (ids) {
+      var photos = [];
       var images = {};
       (ids || []).forEach(function (id) {
-        var st = global.PBIS_DEMO_DB.findStudent(id);
-        if (st) images[String(id)] = st.avatar;
+        var uid = String(id || '').trim();
+        var st = global.PBIS_DEMO_DB.findStudent(uid);
+        var url = st ? st.avatar : '';
+        photos.push({ uid: uid, status: url ? 'ok' : 'missing', dataUrl: url, cacheHit: true });
+        if (url) images[uid] = url;
       });
-      return { ok: true, images: images };
+      return { ok: true, photos: photos, images: images };
     },
     getStudentDrawerClassAttendance: function (studentId) {
       var st = global.PBIS_DEMO_DB.findStudent(studentId);
