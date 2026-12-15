@@ -224,7 +224,7 @@ def build_synthetic_school():
         first = FIRST_NAMES[(i * 13 + i // 100) % len(FIRST_NAMES)]
         last = LAST_NAMES[(i * 7 + i // 25) % len(LAST_NAMES)]
         grade = 9 + (i % 4)
-        uid = str(9000001 + i)
+        uid = str(800001 + i)
         state_id = str(8100000000 + i * 17 + 11)
         gender = "F" if i % 2 == 0 else ("M" if i % 47 != 0 else "X")
         eth = ETHNICITIES[i % len(ETHNICITIES)]

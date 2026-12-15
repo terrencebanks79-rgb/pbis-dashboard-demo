@@ -7,7 +7,7 @@
   var activePasses = [
     {
       passId: 'PASS-101',
-      studentUid: '9001003',
+      studentUid: '800003',
       studentName: 'Mateo Castillo',
       grade: '11',
       period: '3',
@@ -29,8 +29,8 @@
   ];
 
   var recentInteractions = [
-    { id: 'INT-1', uid: '9001005', studentName: 'Lucas Edwards', type: 'Positive Check-In', note: 'Praised strong essay draft and on-time arrival.', date: '2026-12-13', staff: 'Jordan Martinez' },
-    { id: 'INT-2', uid: '9001011', studentName: 'Liam Lopez', type: 'Parent Phone Call', note: 'Discussed tardy plan and upcoming unit quiz.', date: '2026-12-11', staff: 'Jordan Martinez' }
+    { id: 'INT-1', uid: '800005', studentName: 'Lucas Edwards', type: 'Positive Check-In', note: 'Praised strong essay draft and on-time arrival.', date: '2026-12-13', staff: 'Jordan Martinez' },
+    { id: 'INT-2', uid: '800011', studentName: 'Liam Lopez', type: 'Parent Phone Call', note: 'Discussed tardy plan and upcoming unit quiz.', date: '2026-12-11', staff: 'Jordan Martinez' }
   ];
 
   function getTeacherStudents(db, teacherEmail) {
@@ -300,7 +300,7 @@
     issueTeacherDashboardPass: function (req) {
       var pass = {
         passId: 'PASS-' + (100 + activePasses.length + 1),
-        studentUid: String((req && req.studentUid) || '9001001'),
+        studentUid: String((req && req.studentUid) || '800001'),
         studentName: (req && req.studentName) || 'Aiden Alvarez',
         grade: String((req && req.grade) || '10'),
         period: String((req && req.period) || '3'),
