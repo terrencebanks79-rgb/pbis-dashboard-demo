@@ -671,9 +671,241 @@ def row_count_for_tab(tab_name: str, data: dict) -> int:
     return 40
 
 
+def write_ids202_rows(ws, headers, incidents, is_prior_year=False):
+    """Populate exact Synergy IDS202 columns matching the original workbook."""
+    n_cols = len(headers)
+    h_idx = {h.strip(): i for i, h in enumerate(headers)}
+    written = 0
+    for inc in incidents:
+        row = [""] * n_cols
+        d_str = inc["date"].replace("2026-", "2025-") if is_prior_year else inc["date"]
+        d_val = datetime.date.fromisoformat(d_str)
+        def set_col(col_idx, val):
+            if 0 <= col_idx < n_cols:
+                row[col_idx] = val
+        def set_name(col_name, val, fallback_idx=None):
+            idx = h_idx.get(col_name, fallback_idx)
+            if idx is not None and 0 <= idx < n_cols:
+                row[idx] = val
+
+        set_name("Incident ID", inc["id"] if not is_prior_year else inc["id"].replace("INC-", "INC25-"), 0)
+        set_name("Description", f"{inc['behavior']} reported in {inc['location']} during Period {inc['period']}.", 1)
+        set_name("Staff Name", inc["reporter"], 2)
+        set_name("Gang Related", False, 3)
+        set_name("Hate Related", False, 4)
+        set_name("Incident Context Code", inc["location"], 5)
+        set_name("Incident Date", d_val, 8)
+        set_name("Incident Time", inc["time"] + ":00", 9)
+        set_name("Major/Minor", inc["severity"], 10)
+        set_name("Organization Name", SCHOOL_NAME, 11)
+        set_name("Referred By", inc["reporter"], 12)
+        set_name("Referral Date", d_val, 13)
+        set_name("Review Status", inc["status"], 15)
+        set_name("Location", inc["location"], 16)
+        set_name("Student Name", inc["studentName"], 19)
+        set_name("Gender", inc["gender"], 20)
+        set_name("Grades", inc["grade"], 21)
+        set_col(22, "Offender")
+        set_col(23, False)
+        set_col(24, f"{inc['edCode']} - {inc['behavior']}")
+        set_name("School", SCHOOL_NAME, 25)
+        set_name("SIS Number", inc["uid"], 26)
+        parts = inc["studentName"].split(", ")
+        set_name("Last Name", parts[0] if parts else "", 27)
+        set_name("First Name", parts[1] if len(parts) > 1 else "", 28)
+        ws.append(row)
+        written += 1
+    return written
+
+
+def write_ids201_rows(ws, headers, incidents, stu_by_uid, is_prior_year=False):
+    """Populate exact Synergy IDS201 columns matching the original workbook."""
+    n_cols = len(headers)
+    written = 0
+    for inc in incidents:
+        st = stu_by_uid.get(inc["uid"])
+        if not st:
+            continue
+        row = [""] * n_cols
+        d_str = inc["date"].replace("2026-", "2025-") if is_prior_year else inc["date"]
+        d_val = datetime.date.fromisoformat(d_str)
+        dob_val = datetime.date.fromisoformat(st["dob"])
+        enter_val = datetime.date(2025 if is_prior_year else 2026, 8, 12)
+
+        def set_col(ci, val):
+            if 0 <= ci < n_cols:
+                row[ci] = val
+
+        set_col(0, SCHOOL_NAME)
+        set_col(1, 2025 if is_prior_year else 2026)
+        set_col(2, st["name"])
+        set_col(3, int(st["uid"]))
+        set_col(4, st["gender"])
+        set_col(5, st["grade"])
+        set_col(8, dob_val)
+        set_col(9, st["address"])
+        set_col(10, st["city"])
+        set_col(11, st["state"])
+        set_col(12, st["zip"])
+        set_col(13, st["phone"])
+        set_col(14, st["language"])
+        set_col(15, st["ethnicity"])
+        set_col(16, enter_val)
+        set_col(18, st["counselor"])
+        set_col(19, d_val)
+        set_col(20, "Offender")
+        set_col(21, inc["id"] if not is_prior_year else inc["id"].replace("INC-", "INC25-"))
+        set_col(22, 0)
+        set_col(23, 0)
+        set_col(24, SCHOOL_NAME)
+        set_col(25, f"{inc['edCode']} - {inc['behavior']}")
+        set_col(27, f"{inc['behavior']} in {inc['location']} (Period {inc['period']}).")
+        set_col(28, inc["status"])
+        set_col(29, inc["severity"])
+        # Disposition 1
+        set_col(30, d_val)
+        set_col(31, inc["dispCode"])
+        set_col(32, inc["disposition"])
+        set_col(33, d_val + datetime.timedelta(days=inc["days"]))
+        set_col(34, float(inc["days"]))
+        set_col(36, ADMINS[written % len(ADMINS)]["name"])
+        set_col(37, "Yes" if inc["status"] == "Closed" else "No")
+        # Disposition 2 (Parent Contact)
+        set_col(38, d_val)
+        set_col(39, "PC")
+        set_col(40, "Parent / Guardian Contacted")
+        set_col(41, d_val)
+        set_col(42, 0.0)
+        set_col(44, ADMINS[written % len(ADMINS)]["name"])
+        set_col(45, "Yes")
+
+        ws.append(row)
+        written += 1
+    return written
+
+
+def write_stu201_rows(ws, headers, students, is_prior_year=False):
+    """Populate exact Synergy STU201 active columns (demographics, Parent 1/2, Counselor, Enter Date, SSID, Emergency Contacts)."""
+    n_cols = len(headers)
+    h_idx = {h.strip(): i for i, h in enumerate(headers)}
+    enter_val = datetime.date(2025 if is_prior_year else 2026, 8, 12)
+    written = 0
+    for idx, st in enumerate(students):
+        row = [""] * n_cols
+        dob_val = datetime.date.fromisoformat(st["dob"])
+        p1_first = FIRST_NAMES[(idx * 5 + 3) % len(FIRST_NAMES)]
+        p2_first = FIRST_NAMES[(idx * 9 + 7) % len(FIRST_NAMES)]
+        city_st_zip = f"{st['city']}, {st['state']} {st['zip']}"
+
+        def set_col(ci, val):
+            if 0 <= ci < n_cols:
+                row[ci] = val
+
+        # Core student demographics (cols 0-27)
+        set_col(0, int(st["uid"]))
+        set_col(1, st["first"])
+        set_col(2, st["last"])
+        set_col(3, st["middle"])
+        set_col(4, st["name"])
+        set_col(5, st["first"])
+        set_col(6, st["last"])
+        set_col(7, st["middle"])
+        set_col(8, dob_val)
+        set_col(9, st["gender"])
+        set_col(10, st["grade"])
+        set_col(11, st["last"])
+        set_col(12, st["first"])
+        set_col(13, st["phone"])
+        set_col(14, st["address"])
+        set_col(15, st["city"])
+        set_col(16, st["state"])
+        set_col(17, st["zip"])
+        set_col(18, st["address"])
+        set_col(19, st["city"])
+        set_col(20, st["state"])
+        set_col(21, st["zip"])
+        set_col(22, "CA")
+        set_col(23, "Oakridge")
+        set_col(24, st["ethnicity"])
+        set_col(25, st["language"])
+        set_col(26, st["name"])
+        set_col(27, "Yes" if st["ethnicity"] == "Hispanic" else "No")
+
+        # Parent 1 (cols 28-49)
+        set_col(28, True)
+        set_col(29, True)
+        set_col(30, True)
+        set_col(31, True)
+        set_col(32, True)
+        set_col(33, True)
+        set_col(34, True)
+        set_col(35, p1_first)
+        set_col(36, st["last"])
+        set_col(37, "Mother" if idx % 2 == 0 else "Father")
+        set_col(38, "F" if idx % 2 == 0 else "M")
+        set_col(40, f"{st['last']}, {p1_first}")
+        set_col(41, st["address"])
+        set_col(42, city_st_zip)
+        set_col(43, st["parentEmail"])
+        set_col(44, "Mobile")
+        set_col(45, st["phone"])
+        set_col(47, True)
+        set_col(48, True)
+        set_col(49, True)
+
+        # Parent 2 (cols 80-101)
+        if idx % 3 != 0:
+            set_col(80, True)
+            set_col(81, True)
+            set_col(82, True)
+            set_col(83, True)
+            set_col(84, True)
+            set_col(85, False)
+            set_col(86, False)
+            set_col(87, p2_first)
+            set_col(88, st["last"])
+            set_col(89, "Father" if idx % 2 == 0 else "Mother")
+            set_col(92, f"{st['last']}, {p2_first}")
+            set_col(93, st["address"])
+            set_col(94, city_st_zip)
+            set_col(95, f"guardian2.{st['last'].lower()}.{st['uid'][-4:]}@example.com")
+            set_col(96, "Mobile")
+            set_col(97, f"(555) 019-{idx % 10000:04d}")
+            set_col(99, True)
+            set_col(100, False)
+            set_col(101, True)
+
+        # Counselor, Room, Enter Date, SSID, Medical (lookup by header name so both 26-27 and 25-26 align!)
+        for h_name, val in [
+            ("Room Name", st["schedule"][0]["room"]),
+            ("Counselor Name", st["counselor"]),
+            ("Enter Date", enter_val),
+            ("Birth Verification", "Birth Certificate"),
+            ("State Student Number", int(st["stateId"])),
+            ("HomeCityStateZip", city_st_zip),
+            ("MailCityStateZip", city_st_zip),
+            ("Physician", "Dr. Jordan Ellis"),
+            ("Allow Medical Treatment", "Yes"),
+            ("Hospital", "Oakridge Community Hospital"),
+            ("Name1", f"{st['last']}, {p1_first}"),
+            ("ReleaseTo1", "Yes"),
+            ("Relationship1", "Parent/Guardian"),
+            ("HomePhone1", st["phone"]),
+            ("MobilePhone1", st["phone"]),
+        ]:
+            ci = h_idx.get(h_name)
+            if ci is not None:
+                set_col(ci, val)
+
+        ws.append(row)
+        written += 1
+    return written
+
+
 def write_synthetic_workbook(src_path: Path, out_path: Path, data: dict):
     schema = extract_workbook_schema(src_path)
     wb = openpyxl.Workbook(write_only=True)
+    stu_by_uid = {s["uid"]: s for s in data["students"]}
 
     header_fill = PatternFill(start_color="0B2A58", end_color="0B2A58", fill_type="solid")
     header_font = Font(color="FFFFFF", bold=True)
@@ -692,6 +924,16 @@ def write_synthetic_workbook(src_path: Path, out_path: Path, data: dict):
             c.font = header_font
             h_cells.append(c)
         ws.append(h_cells)
+
+        if tab_name in ("IDS202", "IDS202 25-26"):
+            total_rows_written += write_ids202_rows(ws, headers, data["incidents"], is_prior_year=("25-26" in tab_name))
+            continue
+        if tab_name in ("IDS201", "IDS201 25-26"):
+            total_rows_written += write_ids201_rows(ws, headers, data["incidents"], stu_by_uid, is_prior_year=("25-26" in tab_name))
+            continue
+        if tab_name in ("STU201", "STU201 25-26"):
+            total_rows_written += write_stu201_rows(ws, headers, data["students"], is_prior_year=("25-26" in tab_name))
+            continue
 
         if tab_name == "Counselor Emails":
             for c in COUNSELORS:
