@@ -6,23 +6,100 @@
   'use strict';
 
   var STORAGE_KEY = 'pbis_demo_mutations_v3';
-  var AVATAR_COLORS = [
-    '#0b2a58', '#1d4ed8', '#0f766e', '#7c3aed', '#b45309', '#be123c', '#0369a1', '#4338ca'
+  var BG_PALETTES = [
+    ['#dbeafe', '#bfdbfe'], ['#e0e7ff', '#c7d2fe'], ['#ccfbf1', '#99f6e4'],
+    ['#fef3c7', '#fde68a'], ['#fce7f3', '#fbcfe8'], ['#e2e8f0', '#cbd5e1'],
+    ['#dcfce7', '#bbf7d0'], ['#ede9fe', '#ddd6fe']
   ];
+  var SKIN_TONES = ['#f9d8c0', '#f1c29b', '#e0a97f', '#c68657', '#9b603d', '#6d4129'];
+  var HAIR_COLORS = ['#1e1b18', '#3b2618', '#5c3a21', '#8a5a32', '#b8864b', '#2c221e', '#4a2c2a'];
+  var SHIRT_COLORS = ['#0b2a58', '#1d4ed8', '#0f766e', '#7c3aed', '#b45309', '#be123c', '#334155', '#15803d', '#c2410c'];
 
   var avatarCache = {};
-  function makeAvatarSvg(initials, colorIdx) {
-    var key = initials + '_' + (colorIdx % AVATAR_COLORS.length);
-    if (avatarCache[key]) return avatarCache[key];
-    var bgColor = AVATAR_COLORS[colorIdx % AVATAR_COLORS.length];
+  function makeAvatarSvg(initials, idx) {
+    // 256 deterministic illustrated portrait variants for fast caching + high visual diversity
+    var variant = idx % 256;
+    if (avatarCache[variant]) return avatarCache[variant];
+
+    var bg = BG_PALETTES[variant % BG_PALETTES.length];
+    var skin = SKIN_TONES[Math.floor(variant / 3) % SKIN_TONES.length];
+    var hair = HAIR_COLORS[Math.floor(variant / 5) % HAIR_COLORS.length];
+    var shirt = SHIRT_COLORS[Math.floor(variant / 7) % SHIRT_COLORS.length];
+    var hairStyle = variant % 6;
+    var hasGlasses = (variant % 5) === 0;
+    var smileCurve = (variant % 3 === 0) ? 'M34 51 Q40 56 46 51' : 'M35 51 Q40 54.5 45 51';
+
+    var hairBack = '';
+    var hairFront = '';
+    if (hairStyle === 0) {
+      // Short textured crop
+      hairFront = '<path d="M22 36 C22 20 58 20 58 36 C56 28 48 25 40 25 C32 25 24 28 22 36 Z" fill="' + hair + '"/>';
+    } else if (hairStyle === 1) {
+      // Long flowing hair
+      hairBack = '<path d="M18 38 C18 18 62 18 62 38 L64 66 C56 70 24 70 16 66 Z" fill="' + hair + '"/>';
+      hairFront = '<path d="M21 35 C22 21 58 21 59 35 C52 27 30 27 21 35 Z" fill="' + hair + '"/>';
+    } else if (hairStyle === 2) {
+      // Curly / afro crown
+      hairBack = '<circle cx="40" cy="31" r="22" fill="' + hair + '"/>';
+      hairFront = '<path d="M22 33 C25 24 55 24 58 33 C52 27 28 27 22 33 Z" fill="' + hair + '"/>';
+    } else if (hairStyle === 3) {
+      // Side-swept medium hair
+      hairBack = '<path d="M20 38 C20 19 60 19 60 38 L59 54 L21 54 Z" fill="' + hair + '"/>';
+      hairFront = '<path d="M20 35 C23 20 59 20 59 34 C49 26 32 30 20 35 Z" fill="' + hair + '"/>';
+    } else if (hairStyle === 4) {
+      // Top bun / updo
+      hairBack = '<circle cx="40" cy="14" r="9" fill="' + hair + '"/>';
+      hairFront = '<path d="M22 36 C22 20 58 20 58 36 C53 27 27 27 22 36 Z" fill="' + hair + '"/>';
+    } else {
+      // Shoulder-length bob
+      hairBack = '<path d="M19 37 C19 18 61 18 61 37 L61 58 C54 61 26 61 19 58 Z" fill="' + hair + '"/>';
+      hairFront = '<path d="M21 35 C25 23 55 23 59 35 C52 28 28 28 21 35 Z" fill="' + hair + '"/>';
+    }
+
+    var glassesSvg = hasGlasses
+      ? '<g stroke="#1e293b" stroke-width="1.6" fill="rgba(255,255,255,0.28)">' +
+        '<rect x="27.5" y="38.5" width="10" height="7" rx="2.5"/>' +
+        '<rect x="42.5" y="38.5" width="10" height="7" rx="2.5"/>' +
+        '<line x1="37.5" y1="42" x2="42.5" y2="42"/>' +
+        '</g>'
+      : '';
+
     var svg =
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80">' +
-      '<rect width="80" height="80" rx="40" fill="' + bgColor + '"/>' +
-      '<text x="40" y="47" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="700" font-size="26" fill="#ffffff">' +
-      initials +
-      '</text></svg>';
-    avatarCache[key] = 'data:image/svg+xml;base64,' + btoa(svg);
-    return avatarCache[key];
+      '<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0%" stop-color="' + bg[0] + '"/><stop offset="100%" stop-color="' + bg[1] + '"/>' +
+      '</linearGradient></defs>' +
+      '<rect width="80" height="80" rx="40" fill="url(#g)"/>' +
+      hairBack +
+      // Shoulders & shirt
+      '<path d="M14 82 C16 64 27 59 40 59 C53 59 64 64 66 82 Z" fill="' + shirt + '"/>' +
+      // Collar accent
+      '<path d="M33 60 L40 67 L47 60" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+      // Neck
+      '<rect x="35" y="52" width="10" height="10" rx="4" fill="' + skin + '"/>' +
+      // Ears
+      '<circle cx="22.5" cy="42" r="3.4" fill="' + skin + '"/>' +
+      '<circle cx="57.5" cy="42" r="3.4" fill="' + skin + '"/>' +
+      // Head
+      '<ellipse cx="40" cy="41" rx="17" ry="18.5" fill="' + skin + '"/>' +
+      // Subtle blush
+      '<ellipse cx="29" cy="46" rx="3" ry="1.6" fill="rgba(225,29,72,0.14)"/>' +
+      '<ellipse cx="51" cy="46" rx="3" ry="1.6" fill="rgba(225,29,72,0.14)"/>' +
+      // Eyes & eyebrows
+      '<circle cx="33" cy="42" r="2.1" fill="#1e293b"/>' +
+      '<circle cx="47" cy="42" r="2.1" fill="#1e293b"/>' +
+      '<circle cx="33.7" cy="41.3" r="0.7" fill="#ffffff"/>' +
+      '<circle cx="47.7" cy="41.3" r="0.7" fill="#ffffff"/>' +
+      '<path d="M29.5 37.5 Q33 35.8 36.5 37.5" fill="none" stroke="' + hair + '" stroke-width="1.4" stroke-linecap="round"/>' +
+      '<path d="M43.5 37.5 Q47 35.8 50.5 37.5" fill="none" stroke="' + hair + '" stroke-width="1.4" stroke-linecap="round"/>' +
+      // Smile
+      '<path d="' + smileCurve + '" fill="none" stroke="#7c2d12" stroke-width="1.7" stroke-linecap="round"/>' +
+      glassesSvg +
+      hairFront +
+      '</svg>';
+
+    avatarCache[variant] = 'data:image/svg+xml;base64,' + btoa(svg);
+    return avatarCache[variant];
   }
 
   function hydrateFromSeed() {
