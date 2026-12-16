@@ -158,19 +158,22 @@ function compileGasTemplate(sourceHtml, ctx) {
   return evaluator(escapeHtml, ...values);
 }
 
+const BUILD_VERSION = String(Date.now());
+
 function injectDemoRuntime(html, target) {
-  const mockTags = (target.mockScripts || []).map((s) => `<script src="./assets/${s}"></script>`);
+  const v = `?v=${BUILD_VERSION}`;
+  const mockTags = (target.mockScripts || []).map((s) => `<script src="./assets/${s}${v}"></script>`);
   const headScripts = [
     `<meta name="pbis-demo-view" content="${target.output}">`,
     `<meta name="pbis-demo-role" content="${target.role}">`,
     `<link rel="icon" type="image/svg+xml" href="${DEMO_LOGO_BASE64}">`,
-    `<script src="./assets/demo-seed.js"></script>`,
-    `<script src="./assets/demo-data.js"></script>`,
-    `<script src="./assets/demo-shim.js"></script>`,
+    `<script src="./assets/demo-seed.js${v}"></script>`,
+    `<script src="./assets/demo-data.js${v}"></script>`,
+    `<script src="./assets/demo-shim.js${v}"></script>`,
     ...mockTags
   ].join('\n  ');
 
-  const barScript = `<script src="./assets/demo-bar.js" defer></script>`;
+  const barScript = `<script src="./assets/demo-bar.js${v}" defer></script>`;
 
   let out = html;
   if (/<head[^>]*>/i.test(out)) {
