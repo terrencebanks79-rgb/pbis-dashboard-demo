@@ -68,61 +68,6 @@ const DASHBOARD_TARGETS = [
     phase: 2
   },
   {
-    source: 'LOPWorkspaceDashboard.html',
-    output: 'lop-attendance.html',
-    title: `LOP Attendance Dashboard — ${DEMO_BRAND.appTitle}`,
-    role: 'superadmin',
-    email: `m.vance@${DEMO_BRAND.emailDomain}`,
-    extra: {
-      workspaceScope: 'attendance',
-      workspaceTitle: 'LOP Attendance Dashboard',
-      workspaceSubtitle: 'Tardy and class-cut review, restoration, continuation, notices, and source readiness'
-    },
-    mockScripts: ['mocks-shared.js', 'mocks-specialized.js'],
-    phase: 3
-  },
-  {
-    source: 'LOPWorkspaceDashboard.html',
-    output: 'lop-behavior.html',
-    title: `LOP Behavior & Grades Dashboard — ${DEMO_BRAND.appTitle}`,
-    role: 'superadmin',
-    email: `e.brooks@${DEMO_BRAND.emailDomain}`,
-    extra: {
-      workspaceScope: 'behavior_grades',
-      workspaceTitle: 'LOP Behavior & Grades Dashboard',
-      workspaceSubtitle: 'Behavior and academic review, restoration, continuation, notices, and source readiness'
-    },
-    mockScripts: ['mocks-shared.js', 'mocks-specialized.js'],
-    phase: 3
-  },
-  {
-    source: 'AttendanceDashboard.html',
-    output: 'attendance.html',
-    title: `Attendance Decision Center — ${DEMO_BRAND.appTitle}`,
-    role: 'superadmin',
-    email: `m.patel@${DEMO_BRAND.emailDomain}`,
-    mockScripts: ['mocks-shared.js', 'mocks-specialized.js'],
-    phase: 3
-  },
-  {
-    source: 'SPEDDashboard.html',
-    output: 'sped.html',
-    title: `SPED Dashboard — ${DEMO_BRAND.appTitle}`,
-    role: 'spedadmin',
-    email: `b.taylor@${DEMO_BRAND.emailDomain}`,
-    mockScripts: ['mocks-shared.js', 'mocks-specialized.js'],
-    phase: 3
-  },
-  {
-    source: 'SecurityPassConsole.html',
-    output: 'security.html',
-    title: `Security Pass Console — ${DEMO_BRAND.appTitle}`,
-    role: 'admin',
-    email: `campus.security@${DEMO_BRAND.emailDomain}`,
-    mockScripts: ['mocks-shared.js', 'mocks-specialized.js'],
-    phase: 3
-  },
-  {
     source: 'SnicStandaloneDashboard.html',
     output: 'snic.html',
     title: `SNIC / Class Access Dashboard — ${DEMO_BRAND.appTitle}`,
