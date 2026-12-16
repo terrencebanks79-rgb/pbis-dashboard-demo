@@ -411,26 +411,163 @@
     getLOPGroupedAccess: function () {
       return { ok: true, attendance: true, behaviorGrades: true, canReview: true };
     },
+    // --- Interactive Site Launcher / Guided Onboarding (persisted in localStorage) ---
     getStoredSettings: function () {
-      return global.__SITE_BRANDING__ || global.PBIS_DEMO_DB.get().meta;
+      var custom = {};
+      try { custom = JSON.parse(global.localStorage.getItem('pbis_demo_custom_site_v1') || '{}'); } catch (e) {}
+      var defaults = {
+        SCHOOL_NAME: 'Oakridge High School',
+        SCHOOL_SHORT_CODE: 'OHS',
+        SCHOOL_MASCOT: 'Titans',
+        ACTIVE_SCHOOL_YEAR: '26-27',
+        SCHOOL_YEAR: '26-27',
+        TIER1_SLOGAN_SHORT: 'PRIDE',
+        TIER1_SLOGAN_FULL: 'Titans Lead With Pride',
+        TIER1_RECOGNITION_PROGRAM: 'Titan 300',
+        TIER1_EXPECTATIONS: 'Perseverance, Respect, Integrity, Dedication, Excellence',
+        BRAND_PRIMARY_COLOR: '#0b2a58',
+        BRAND_ACCENT_COLOR: '#d97706',
+        FIVE_STAR_ENABLED: 'true',
+        SCHOOL_LOGO_FILE_ID: custom.SCHOOL_LOGO_FILE_ID || 'DEMO-CREST-OHS',
+        ADMIN_EMAILS: 'm.patel@oakridgeusd.edu, m.vance@oakridgeusd.edu, e.brooks@oakridgeusd.edu',
+        SITE_PROVISIONED: custom.SITE_PROVISIONED || 'false',
+        TEMPLATES_CLONED: custom.TEMPLATES_CLONED || 'false'
+      };
+      return Object.assign({}, defaults, custom);
     },
     getSetupConfigurationSettings: function () {
-      var b = global.__SITE_BRANDING__ || global.PBIS_DEMO_DB.get().meta;
-      return { ok: true, settings: b, branding: b };
+      var s = global.PBIS_DEMO_RPC.getStoredSettings();
+      return {
+        ok: true,
+        settings: s,
+        branding: {
+          schoolName: s.SCHOOL_NAME,
+          shortCode: s.SCHOOL_SHORT_CODE,
+          mascot: s.SCHOOL_MASCOT,
+          tier1SloganShort: s.TIER1_SLOGAN_SHORT,
+          tier1SloganFull: s.TIER1_SLOGAN_FULL,
+          tier1RecognitionProgram: s.TIER1_RECOGNITION_PROGRAM,
+          primaryColor: s.BRAND_PRIMARY_COLOR,
+          accentColor: s.BRAND_ACCENT_COLOR,
+          schoolYear: s.ACTIVE_SCHOOL_YEAR || s.SCHOOL_YEAR || '26-27',
+          fiveStarEnabled: s.FIVE_STAR_ENABLED !== 'false'
+        }
+      };
+    },
+    saveSystemSettings: function (formData) {
+      var current = global.PBIS_DEMO_RPC.getStoredSettings();
+      var merged = Object.assign({}, current, formData || {}, { SITE_IDENTITY_SAVED: 'true' });
+      try { global.localStorage.setItem('pbis_demo_custom_site_v1', JSON.stringify(merged)); } catch (e) {}
+      global.__SITE_BRANDING__ = {
+        schoolName: merged.SCHOOL_NAME,
+        shortCode: merged.SCHOOL_SHORT_CODE,
+        mascot: merged.SCHOOL_MASCOT,
+        tier1SloganShort: merged.TIER1_SLOGAN_SHORT,
+        tier1SloganFull: merged.TIER1_SLOGAN_FULL,
+        tier1RecognitionProgram: merged.TIER1_RECOGNITION_PROGRAM,
+        primaryColor: merged.BRAND_PRIMARY_COLOR,
+        accentColor: merged.BRAND_ACCENT_COLOR,
+        fiveStarEnabled: merged.FIVE_STAR_ENABLED !== 'false',
+        archive: null
+      };
+      if (merged.BRAND_PRIMARY_COLOR) document.documentElement.style.setProperty('--site-primary', merged.BRAND_PRIMARY_COLOR);
+      if (merged.BRAND_ACCENT_COLOR) document.documentElement.style.setProperty('--site-accent', merged.BRAND_ACCENT_COLOR);
+      if (typeof global.__PBIS_APPLY_DEMO_BRANDING__ === 'function') {
+        global.__PBIS_APPLY_DEMO_BRANDING__();
+      }
+      return 'All settings saved for ' + (merged.SCHOOL_NAME || 'your test site') + '! Switch to any dashboard to preview your custom site live.';
+    },
+    uploadSiteLogo: function (dataUrl, fileName) {
+      var fileId = 'DEMO-LOGO-' + Date.now();
+      try {
+        global.localStorage.setItem('pbis_demo_custom_logo_v1', String(dataUrl || ''));
+        var cur = global.PBIS_DEMO_RPC.getStoredSettings();
+        cur.SCHOOL_LOGO_FILE_ID = fileId;
+        global.localStorage.setItem('pbis_demo_custom_site_v1', JSON.stringify(cur));
+      } catch (e) {}
+      if (typeof global.__PBIS_APPLY_DEMO_BRANDING__ === 'function') {
+        global.__PBIS_APPLY_DEMO_BRANDING__();
+      }
+      return {
+        ok: true,
+        fileId: fileId,
+        logoBase64: dataUrl,
+        message: 'Uploaded custom test logo "' + (fileName || 'logo.png') + '" and applied across all dashboards!'
+      };
+    },
+    provisionSiteWorkspace: function () {
+      var s = global.PBIS_DEMO_RPC.getStoredSettings();
+      var code = s.SCHOOL_SHORT_CODE || 'TEST';
+      s.SITE_PROVISIONED = 'true';
+      try { global.localStorage.setItem('pbis_demo_custom_site_v1', JSON.stringify(s)); } catch (e) {}
+      return {
+        ok: true,
+        message: 'Test site workspace provisioned for ' + (s.SCHOOL_NAME || 'Test High School') + ' (' + code + ')!',
+        created: [
+          'Core Workbook Tabs (STU201, USTUDWN, IDS202, IDS201, ATP401, GRD401, LOP_Cases, LD_Assignments)',
+          code + ' PBIS Root Folder',
+          code + ' Notice Templates',
+          code + ' PBIS Archives',
+          code + ' Student Photos'
+        ],
+        rootFolderUrl: '#demo-site-folder',
+        linkedFolders: [
+          { name: code + ' Notice Templates', status: 'created', url: '#demo-templates' },
+          { name: code + ' PBIS Archives', status: 'created', url: '#demo-archives' },
+          { name: code + ' Student Photos', status: 'created', url: '#demo-photos' },
+          { name: code + ' Exports', status: 'created', url: '#demo-exports' }
+        ]
+      };
+    },
+    cloneStarterNoticeTemplates: function () {
+      var s = global.PBIS_DEMO_RPC.getStoredSettings();
+      s.TEMPLATES_CLONED = 'true';
+      try { global.localStorage.setItem('pbis_demo_custom_site_v1', JSON.stringify(s)); } catch (e) {}
+      return {
+        ok: true,
+        folderUrl: '#demo-templates',
+        message: 'Cloned 6 starter notice templates (LOP Initial, LOP Restoration, Tardy Warning, Cut Warning, Escort Notice, Lunch Detention) branded for ' + (s.SCHOOL_NAME || 'your test site') + '!'
+      };
     },
     getSetupHealth: function () {
+      var s = global.PBIS_DEMO_RPC.getStoredSettings();
       return {
         ok: true,
         healthy: true,
         checks: [
-          { name: 'Synthetic Student Roster (STU201)', status: 'ok', detail: '140 fictional students loaded' },
-          { name: 'Synthetic Behavior Log (IDS202)', status: 'ok', detail: 'Connected to in-browser demo store' },
-          { name: 'Site Branding Profile', status: 'ok', detail: 'Oakridge High School (OHS — Titans)' }
+          { name: 'Synthetic Student Roster (STU201)', status: 'ok', detail: '2,500 fictional students loaded' },
+          { name: 'Synthetic Behavior Log (IDS202)', status: 'ok', detail: '2,144 incidents connected to in-browser demo store' },
+          { name: 'Site Branding Profile', status: 'ok', detail: (s.SCHOOL_NAME || 'Oakridge High School') + ' (' + (s.SCHOOL_SHORT_CODE || 'OHS') + ' — ' + (s.SCHOOL_MASCOT || 'Titans') + ')' },
+          { name: 'Site Workspace Provisioning', status: s.SITE_PROVISIONED === 'true' ? 'ok' : 'warn', detail: s.SITE_PROVISIONED === 'true' ? 'Folders & core tabs provisioned' : 'Click "Provision Site Folders & Tabs" to test' }
         ]
       };
     },
     getSiteOnboardingStatus: function () {
-      return { ok: true, completed: true, step: 4, totalSteps: 4 };
+      var s = global.PBIS_DEMO_RPC.getStoredSettings();
+      var customLogo = '';
+      try { customLogo = global.localStorage.getItem('pbis_demo_custom_logo_v1') || ''; } catch (e) {}
+      var iconLink = document.querySelector('link[rel="icon"]');
+      var logoBase64 = customLogo || (iconLink ? iconLink.href : '');
+      var identityDone = s.SITE_IDENTITY_SAVED === 'true' || s.SCHOOL_NAME !== 'Oakridge High School';
+      var logoDone = !!customLogo || !!s.SCHOOL_LOGO_FILE_ID;
+      var provisionedDone = s.SITE_PROVISIONED === 'true';
+      var templatesDone = s.TEMPLATES_CLONED === 'true';
+      var steps = [
+        { title: 'School Identity & Branding', done: identityDone, detail: (s.SCHOOL_NAME || 'Oakridge High School') + ' (' + (s.SCHOOL_SHORT_CODE || 'OHS') + ' ' + (s.SCHOOL_MASCOT || 'Titans') + ') — edit fields below and click SAVE ALL SETTINGS.' },
+        { title: 'School Crest / Logo', done: logoDone, detail: customLogo ? 'Custom logo uploaded and active across all dashboards.' : 'Using default crest — click Upload Logo to test your own PNG/SVG.' },
+        { title: 'Provision Site Folders & Tabs', done: provisionedDone, detail: provisionedDone ? 'Site folder tree and core workbook tabs provisioned.' : 'Click "Provision Site Folders & Tabs" above to simulate workspace setup.' },
+        { title: 'Clone Starter Notice Templates', done: templatesDone, detail: templatesDone ? '6 starter notice templates cloned and branded.' : 'Click "Clone Notice Templates" above to generate site-branded letters.' }
+      ];
+      var doneCount = steps.filter(function (x) { return x.done; }).length;
+      return {
+        ok: true,
+        completed: doneCount === steps.length,
+        step: doneCount,
+        totalSteps: steps.length,
+        readinessPct: Math.round((doneCount / steps.length) * 100),
+        logoBase64: logoBase64,
+        steps: steps
+      };
     },
     getLunchDetentionTeacherList: function () {
       return global.PBIS_DEMO_DB.get().staff.teachers.slice(0, 4).map(function (t) {

@@ -24,7 +24,60 @@
     return path || 'index.html';
   }
 
+  function applyCustomDemoBranding() {
+    var custom = null;
+    var customLogo = '';
+    try {
+      var raw = global.localStorage.getItem('pbis_demo_custom_site_v1');
+      if (raw) custom = JSON.parse(raw);
+      customLogo = global.localStorage.getItem('pbis_demo_custom_logo_v1') || '';
+    } catch (e) {}
+
+    if (custom && custom.BRAND_PRIMARY_COLOR) {
+      document.documentElement.style.setProperty('--site-primary', custom.BRAND_PRIMARY_COLOR);
+    }
+    if (custom && custom.BRAND_ACCENT_COLOR) {
+      document.documentElement.style.setProperty('--site-accent', custom.BRAND_ACCENT_COLOR);
+    }
+    if (customLogo) {
+      var icon = document.querySelector('link[rel="icon"]');
+      if (icon) icon.href = customLogo;
+      document.querySelectorAll('img').forEach(function (img) {
+        if (img.id === 'sidebarLogo' || img.id === 'cfg-logo-preview' || /crest|logo/i.test(img.alt || img.className || img.id || '')) {
+          img.src = customLogo;
+        }
+      });
+    }
+    if (custom && custom.SCHOOL_NAME && custom.SCHOOL_NAME !== 'Oakridge High School') {
+      var name = custom.SCHOOL_NAME;
+      var shortSchool = name.replace(/\s+School$/i, '');
+      var code = custom.SCHOOL_SHORT_CODE || 'TEST';
+      var mascot = custom.SCHOOL_MASCOT || 'Eagles';
+      var mascotSing = mascot.replace(/s$/i, '');
+      document.title = document.title
+        .replace(/Oakridge High School/gi, name)
+        .replace(/Oakridge PBIS Command/gi, name + ' PBIS Command')
+        .replace(/Oakridge High/gi, shortSchool);
+      var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      var node;
+      while ((node = walker.nextNode())) {
+        if (!node.nodeValue || !/Oakridge|Titan|OHS/i.test(node.nodeValue)) continue;
+        var parentTag = node.parentElement && node.parentElement.tagName;
+        if (parentTag === 'SCRIPT' || parentTag === 'STYLE' || parentTag === 'TEXTAREA') continue;
+        node.nodeValue = node.nodeValue
+          .replace(/Oakridge High School/gi, name)
+          .replace(/Oakridge High/gi, shortSchool)
+          .replace(/TITAN CMD/g, code.toUpperCase() + ' CMD')
+          .replace(/Titans/g, mascot)
+          .replace(/Titan/g, mascotSing)
+          .replace(/\bOHS\b/g, code);
+      }
+    }
+  }
+  global.__PBIS_APPLY_DEMO_BRANDING__ = applyCustomDemoBranding;
+
   function mountBar() {
+    applyCustomDemoBranding();
     if (!document.body || document.getElementById('pbis-demo-switcher-host')) return;
 
     var host = document.createElement('div');
@@ -102,6 +155,10 @@
       var resetBtn = shadow.getElementById('resetBtn');
       if (resetBtn) {
         resetBtn.addEventListener('click', function () {
+          try {
+            global.localStorage.removeItem('pbis_demo_custom_site_v1');
+            global.localStorage.removeItem('pbis_demo_custom_logo_v1');
+          } catch (e) {}
           if (global.PBIS_DEMO_DB && typeof global.PBIS_DEMO_DB.reset === 'function') {
             global.PBIS_DEMO_DB.reset();
           }
